@@ -2,7 +2,6 @@
 id: terminal
 title: Find your way in a terminal
 short: Terminal
-loop: 0
 minutes: 6
 can: move around a Linux system and read its error messages
 yours:
@@ -93,7 +92,7 @@ pwd         where am I?
 ls          what is in this folder?
 cd machine  go into the folder machine
 cd ..       go back up one folder
-cat x.txt   show what is in the file x.txt
+cat x.txt   show what x.txt contains
 ```
 
 Now Sam gets stuck:

@@ -2,7 +2,6 @@
 id: simulator
 title: Start a simulated machine
 short: Simulator
-loop: 0
 minutes: 30
 can: start a simulated CNC machine on your own PC
 questions:
@@ -16,7 +15,7 @@ sources:
 ---
 ## Before you start
 
-You need a Windows 11 PC, administrator rights and about 5 GB of free space. Nothing here touches a real machine, and Windows stays as it is.
+This mission belongs to the optional LinuxCNC track. You need a Windows 11 PC, administrator rights and about 5 GB of free space. Nothing here touches a real machine, and Windows stays as it is.
 
 **How far this has been tested:** the Linux steps were run on a clean Debian 13, and the simulator opened. The Windows part has **not** been tested. If something goes wrong there, note the exact message. That is useful too.
 

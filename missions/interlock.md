@@ -2,7 +2,6 @@
 id: interlock
 title: Build, break and restore the interlock
 short: Interlock
-loop: 1
 minutes: 25
 can: build a simulated interlock, break it and restore it with Git
 questions:

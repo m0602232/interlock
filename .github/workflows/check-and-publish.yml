@@ -18,6 +18,9 @@ jobs:
         run: node checks/validate.mjs
       - name: Check the learning rules
         run: node --test tests/rules.test.mjs
+      - name: Test the practice project
+        working-directory: practice/tempwatch
+        run: python3 -m unittest
       - name: Use the app like a person would
         run: |
           npm install --no-save --no-package-lock playwright

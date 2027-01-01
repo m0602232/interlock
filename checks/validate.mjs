@@ -5,7 +5,9 @@ import { parseLesson } from '../app/content.js';
 
 const problems = [];
 const index = JSON.parse(readFileSync('lessons/index.json', 'utf8'));
-const listed = [index.start, ...index.lessons, ...index.missions, ...index.final];
+const all = k => index.phases.flatMap(p => p[k]);
+const lessonPaths = all('lessons'), missionPaths = all('missions');
+const listed = [...all('start'), ...lessonPaths, ...missionPaths, ...all('final')];
 const ids = new Map();
 
 for (const dir of ['lessons', 'missions', 'checks'])
@@ -16,7 +18,7 @@ for (const path of listed) {
   if (!existsSync(path)) { say('listed in lessons/index.json, but the file is missing'); continue; }
   let l;
   try { l = parseLesson(readFileSync(path, 'utf8')); } catch (e) { say(`can't be read. ${e.message}`); continue; }
-  const check = l.kind === 'check', lesson = index.lessons.includes(path), mission = index.missions.includes(path);
+  const check = l.kind === 'check', lesson = lessonPaths.includes(path), mission = missionPaths.includes(path);
 
   for (const k of ['id', 'title', 'minutes', ...(check ? [] : ['short', 'can', 'sources'])]) if (!l[k]) say(`"${k}" is missing at the top`);
   if (!/^[a-z0-9-]+$/.test(l.id ?? '')) say(`id "${l.id}" may only have small letters, numbers and hyphens`);
@@ -31,7 +33,11 @@ for (const path of listed) {
     const at = `question "${q.id}"`;
     if (!q.ask) say(`${at} has no "ask"`);
     if (q.kind === 'explain') { if (!q.model) say(`${at} needs a "model" answer to compare with`); }
-    else {
+    else if (q.kind === 'line') {
+      const n = (q.code ?? '').replace(/\n$/, '').split('\n').length;
+      for (const a of [q.answer].flat()) if (!(a >= 1 && a <= n)) say(`${at}: answer is line ${a}, but the code has ${n} lines`);
+      if (!q.why) say(`${at} has no "why"`);
+    } else {
       if (!Array.isArray(q.options) || q.options.length < 2) say(`${at} needs at least two options`);
       else {
         if (!(q.answer >= 1 && q.answer <= q.options.length)) say(`${at}: answer is ${q.answer}, but there are ${q.options.length} options`);
@@ -41,13 +47,17 @@ for (const path of listed) {
       if (!q.why) say(`${at} has no "why"`);
     }
     if (q.card && !l.cards.some(c => c.id === q.card)) say(`${at} points to the card "${q.card}", which doesn't exist`);
-    if (q.lesson && !index.lessons.some(p => p.endsWith(`/${q.lesson}.md`))) say(`${at} points to the lesson "${q.lesson}", which doesn't exist`);
+    if (l.adaptive && !(q.level >= 1 && q.level <= 3 && q.lesson)) say(`${at} needs a "level" from 1 to 3 and a "lesson"`);
+    if (/\b(the )?(first|second|third|last) (one|option|answer)\b/i.test(q.why ?? '') && q.options) say(`${at}: "why" points to an option by its place, but the app shuffles them`);
+    if (q.lesson && !lessonPaths.some(p => p.endsWith(`/${q.lesson}.md`))) say(`${at} points to the lesson "${q.lesson}", which doesn't exist`);
   }
+  if (l.adaptive) for (const [level, n] of [[1, 3], [2, 2], [3, 3]]) if (l.questions.filter(q => q.level === level).length < n) say(`needs at least ${n} tasks of level ${level}`);
   for (const c of l.cards) if (!c.front || !c.back) say(`card "${c.id}" needs both "front" and "back"`);
 
   const parts = l.screens.flatMap(s => s.parts), asked = parts.filter(p => p.type === 'ask').map(p => p.id);
   for (const id of asked) if (!l.questions.some(q => q.id === id)) say(`[[ask:${id}]] has no matching question at the top`);
   if (!check) for (const q of l.questions) if (!asked.includes(q.id)) say(`question "${q.id}" is never shown. Add [[ask:${q.id}]] to the text`);
+  for (const p of parts) for (const m of (p.text ?? '').matchAll(/```text\n([\s\S]*?)```/g)) for (const t of m[1].split('\n')) if (!check && /\S  +\S/.test(t) && t.length > 39) say(`this line is too wide for a phone (${t.length} characters, at most 39): ${t}`);
   for (const p of parts) {
     if (p.type === 'circuit' && !['and', 'or', 'stopped'].includes(p.id)) say(`[[circuit:${p.id}]] is not one of and, or, stopped`);
     if (!p.text) continue;

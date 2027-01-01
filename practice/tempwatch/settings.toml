@@ -1,0 +1,2 @@
+# Warn above this temperature, in degrees Celsius
+limit = 45

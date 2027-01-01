@@ -39,13 +39,13 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--on);outline-offset:
 .can{margin:0;padding-left:20px}.can li{margin-bottom:6px}
 .list{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}.list li{border-bottom:1px solid var(--line)}
 .list a,.shut{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;min-height:48px;color:inherit;text-decoration:none}
-.list a:hover span{text-decoration:underline}.list small{flex:none;font-size:15px;color:var(--soft);max-width:48%;text-align:right}.list .ok{color:var(--ok);font-weight:700}.shut{color:var(--soft)}
+.list a:hover span{text-decoration:underline}.list small{flex:none;margin-left:auto;font-size:15px;color:var(--soft);max-width:48%;text-align:right}.list .ok{color:var(--ok);font-weight:700}.shut{color:var(--soft)}
 
 .lesson .field h1{font-size:clamp(28px,5.4vw,38px);margin:0}.bar{height:6px;border-radius:3px;background:var(--deep);margin-bottom:18px}.bar i{display:block;height:100%;border-radius:3px;background:var(--on)}
 .body{padding-block:24px 8px}.front{font-size:clamp(24px,4.8vw,32px)!important}
 .prose>:last-child{margin-bottom:18px}.prose li{margin-bottom:6px}
 pre{overflow-x:auto;margin:0 0 18px;padding:14px 16px;background:var(--pale);border-radius:8px;font-size:14px;line-height:1.6}
-code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}
+code{font-variant-ligatures:none;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}
 pre span{display:block;min-width:max-content}.add{background:light-dark(#d5e8fa,#17456d)}.del{background:light-dark(#fbdcd9,#5a2622)}
 .prompt{white-space:pre-wrap}.prompt code{font:inherit;font-family:Barlow,sans-serif;font-size:16px;overflow-wrap:anywhere}
 .code{margin-bottom:18px}.code pre{margin:0;border-radius:8px 8px 0 0}.copy{width:100%;border:0;border-top:1px solid var(--line);background:var(--pale);border-radius:0 0 8px 8px;min-height:44px;font-weight:700;color:var(--link)}
@@ -54,10 +54,15 @@ pre span{display:block;min-width:max-content}.add{background:light-dark(#d5e8fa,
 .ask{margin-bottom:22px}.ask h3{margin-bottom:14px}
 .options{display:grid;gap:10px;margin-bottom:14px}
 .options button,.sure button,.reveal,.me section>button,.grade button{min-height:48px;padding:12px 16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:left}
-.options button:hover:enabled,.sure button:hover,.grade button:hover{border-color:var(--link)}
 .options [aria-pressed=true]{border-color:var(--field);background:var(--pale);font-weight:700}
 .options button:disabled{color:inherit;cursor:default;opacity:1}.options .right{border-color:var(--ok);background:var(--pale)}.options .wrong{border-color:var(--bad)}
 .options .right::after{content:"Right answer";display:block;font-size:14px;font-weight:700;color:var(--ok)}.options .wrong::after{content:"Your answer";display:block;font-size:14px;font-weight:700;color:var(--bad)}
+.lines{display:grid;margin-bottom:14px;padding:6px;background:var(--pale);border-radius:8px;overflow-x:auto}
+.lines button{min-width:max-content;min-height:44px;padding:4px 10px;border:2px solid transparent;border-radius:6px;background:none;text-align:left;white-space:pre}.lines code{font-size:14px;overflow-wrap:normal}
+.lines .add{background:light-dark(#d5e8fa,#17456d)}.lines .del{background:light-dark(#fbdcd9,#5a2622)}
+.lines [aria-pressed=true]{border-color:var(--ink)}.lines button:disabled{color:inherit;cursor:default}
+.lines .right{border-color:var(--ok);box-shadow:inset 5px 0 var(--ok)}.lines .wrong{border-color:var(--bad)}
+.wide{grid-column:1/-1}
 .unsure{color:var(--soft)!important}.sure{display:flex;flex-wrap:wrap;gap:10px}.sure[hidden]{display:none}.sure p{width:100%;margin:0;font-weight:700}.sure button{flex:1;text-align:center;font-weight:700}
 .reveal,.me section>button{font-weight:700;color:var(--link);border-color:var(--link);text-align:center;width:100%;margin-bottom:14px}
 textarea,input,select{width:100%;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:11px 12px;margin:6px 0 14px;min-height:48px}label{font-weight:700}.ask label{font-weight:inherit}
@@ -79,3 +84,4 @@ figcaption{font-size:15px;margin-top:10px;text-align:center}
 footer{border-top:1px solid var(--line);padding-block:18px 32px;color:var(--soft);font-size:15px}
 @media(min-width:760px){.hero{grid-template-columns:1fr 1.05fr;gap:44px}.cols{grid-template-columns:1fr 1fr}.field{padding-block:36px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(hover:hover){.options button:hover:enabled,.lines button:hover:enabled,.sure button:hover,.grade button:hover{border-color:var(--link)}}

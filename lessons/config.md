@@ -2,7 +2,6 @@
 id: config
 title: Same program, different machine
 short: Settings
-loop: 0
 minutes: 6
 can: tell which file describes the machine, the wiring and the job
 yours:
@@ -85,8 +84,8 @@ Think of a label that says "4" on a container. Change the word "litres" to "teas
 ## Three kinds of file
 
 ```text
-INI     the machine: units, speeds, limits
-HAL     the wiring: which signal goes where
+INI     the machine: units, limits
+HAL     the wiring: signals
 G-code  the job: move here, cut there
 ```
 

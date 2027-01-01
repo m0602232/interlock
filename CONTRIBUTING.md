@@ -18,6 +18,8 @@ The part between the `---` lines holds the title, questions, cards and sources. 
 | `:::simpler` … `:::` | "Explain it more simply" |
 | `:::deeper` … `:::` | "Go deeper" |
 
+Questions come in three kinds: options (the normal one), `kind: line`, where the reader taps a line of `code`, and `kind: explain`, where they write and compare.
+
 `answer: 2` means the second option. The app shuffles them, so don't write "the first one" in an explanation.
 
 **Never change or reuse an `id`.** People's saved progress depends on it.
@@ -25,6 +27,6 @@ The part between the `---` lines holds the title, questions, cards and sources. 
 ## What makes a good lesson
 
 - One idea, and a question before the explanation.
-- Wrong options that a sensible person might choose.
+- Wrong options that a sensible person might choose, and a right one that isn't the longest every time.
 - Claims about LinuxCNC that you have run or can link to.
 - Nothing that asks the reader to test on a real machine.

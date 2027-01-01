@@ -25,8 +25,8 @@ export function emptyState() {
     cards: {},     // "lesson/card" -> { box, due, hot, at }
     answers: [],   // { q, ok, sure, at }
     days: {},      // "YYYY-MM-DD" -> true when you studied
-    checks: {},    // id -> { score, of, at, known }
-    prefs: { goal: '', own: '', weekly: 3, moment: '', at: 0 },
+    checks: {},    // id -> { score, of, at, and for starting checks: rank, known }
+    prefs: { phase: '', goal: '', own: '', weekly: 3, moment: '', at: 0 },
     backup: 0,
   };
 }
@@ -53,12 +53,36 @@ export function gradeCard(card, grade, now = Date.now(), today = day()) {
   return { box, due: addDays(today, INTERVALS[box]), at: now };
 }
 
-export function dueCards(state, today = day()) {
+// exists: leaves out cards whose lesson has been removed
+export function dueCards(state, today = day(), exists = () => true) {
   return Object.entries(state.cards)
-    .filter(([, c]) => c.due <= today)
+    .filter(([key, c]) => c.due <= today && exists(key))
     .sort(([, a], [, b]) => (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || a.due.localeCompare(b.due))
     .slice(0, DAILY_CARDS)
     .map(([key]) => key);
+}
+
+// Starting checks: begin in the middle, go up when right and down when wrong.
+// before: [{ id, level, ok }], tasks: [{ id, level }]
+export function nextTask(tasks, before) {
+  const last = before.at(-1);
+  const level = last ? Math.min(3, Math.max(1, last.level + (last.ok ? 1 : -1))) : 2;
+  const left = tasks.filter(t => !before.some(b => b.id === t.id));
+  const near = Math.min(...left.map(t => Math.abs(t.level - level)));
+  const fit = left.filter(t => Math.abs(t.level - level) === near);
+  return fit[Math.floor(Math.random() * fit.length)];
+}
+
+// ahead: two hard ones solved. start: nothing above the easy level solved.
+export function rank(answers) {
+  const solved = level => answers.filter(a => a.ok && a.level >= level).length;
+  return solved(3) >= 2 ? 'ahead' : solved(2) ? 'middle' : 'start';
+}
+
+// A lesson is known if you solved a task on it above the easy level and missed none.
+export function knownLessons(answers) {
+  const missed = new Set(answers.filter(a => !a.ok).map(a => a.lesson));
+  return [...new Set(answers.filter(a => a.ok && a.level > 1).map(a => a.lesson))].filter(l => !missed.has(l));
 }
 
 // Days studied since Monday.

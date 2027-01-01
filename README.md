@@ -1,8 +1,10 @@
 # Interlock
 
-Short lessons on building with AI tools, for people who work with real machines. LinuxCNC is the example throughout.
+Short lessons on working with real software projects and AI tools, for people who like machines and automation.
 
-- Six phone lessons of 5 to 8 minutes, and two optional PC missions
+- Phases with their own starting point, so you can skip what you know
+- Phone lessons of 5 to 9 minutes, and PC missions on a real small project
+- An optional track about LinuxCNC
 - Questions before answers, and review cards that return just before you forget
 - Works offline. Your progress stays with you
 
@@ -16,9 +18,10 @@ Everything is taught in simulation. Finishing it doesn't qualify anyone to commi
 
 | Folder | What is in it |
 |---|---|
-| `lessons/` | One text file per lesson. `index.json` sets the order |
+| `lessons/` | One text file per lesson. `index.json` sets the phases and the order |
 | `missions/` | The PC missions |
-| `checks/` | The starting check, the two final checks, and `validate.mjs`, which checks every file |
+| `checks/` | The starting checks, the final checks, and `validate.mjs`, which checks every file |
+| `practice/` | A small program with a real bug, for the PC missions |
 | `app/` | The program. `rules.js` decides what to review and when, `main.js` draws the screens |
 | `tests/` | Tests of the rules, and one that uses the app like a person would |
 | `vendor/`, `fonts/` | Other people's work, with their licences |
@@ -41,7 +44,7 @@ Then open http://localhost:8000.
 
 ## How far the lessons are tested
 
-The HAL circuits were run in LinuxCNC 2.9.4, and both missions were run on a clean Debian 13. The Windows (WSL) steps have not been tested yet.
+The Python examples and the first two missions' commands were run on Linux. In the LinuxCNC track, the HAL circuits were run in LinuxCNC 2.9.4, and the missions on a clean Debian 13. No Windows steps have been tested yet.
 
 ## Publishing
 

@@ -9,7 +9,7 @@ const SHELL = ['./', 'style.css', 'manifest.webmanifest', 'app/main.js', 'app/ru
 self.addEventListener('install', e => e.waitUntil((async () => {
   const fresh = p => new Request(p, { cache: 'reload' });
   const index = await (await fetch(fresh('lessons/index.json'))).json();
-  const content = [index.start, ...index.lessons, ...index.missions, ...index.final];
+  const content = index.phases.flatMap(p => [p.start, ...p.lessons, ...p.missions, ...p.final]);
   await (await caches.open(CACHE)).addAll([...SHELL, ...content].map(fresh));
 })()));
 

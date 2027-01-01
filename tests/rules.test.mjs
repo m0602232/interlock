@@ -43,6 +43,27 @@ test('a long break never brings more than ten cards', () => {
   assert.equal(r.dueCards(s, T).length, 10);
 });
 
+test('a starting check goes up and down, and ranks fairly', () => {
+  const tasks = [1, 1, 1, 2, 2, 3, 3, 3].map((level, i) => ({ id: 't' + i, level }));
+  const play = oks => { const b = []; for (const ok of oks) { const t = r.nextTask(tasks, b); assert.ok(!b.some(x => x.id === t.id)); b.push({ id: t.id, level: t.level, ok }); } return b; };
+  assert.deepEqual(play([true, true, false, true]).map(x => x.level), [2, 3, 3, 2]);
+  assert.deepEqual(play([false, false, false, false]).map(x => x.level), [2, 1, 1, 1]);
+  assert.equal(r.rank(play([true, true, true, false])), 'ahead');
+  assert.equal(r.rank(play([true, false, true, false])), 'middle');
+  assert.equal(r.rank(play([false, true, false, true])), 'start');
+});
+
+test('one missed task keeps a lesson on the list', () => {
+  const a = (lesson, level, ok) => ({ lesson, level, ok });
+  assert.deepEqual(r.knownLessons([a('x', 2, true), a('x', 3, false), a('y', 3, true), a('z', 1, true)]), ['y']);
+});
+
+test('cards of removed lessons stay out of the review', () => {
+  const s = r.emptyState();
+  s.cards = { 'gone/x': { box: 0, due: T }, 'here/y': { box: 0, due: T } };
+  assert.deepEqual(r.dueCards(s, T, k => k.startsWith('here')), ['here/y']);
+});
+
 test('the week starts on Monday, and a break is counted', () => {
   const s = r.emptyState();
   s.days = { '2027-01-03': true, '2027-01-04': true, '2027-01-10': true };
@@ -55,7 +76,7 @@ test('backup goes out and comes back the same', () => {
   const s = r.emptyState();
   r.recordAnswer(s, 'l/q', false, true, 'l/c', 5, T);
   s.lessons.l = { done: 5, screen: 0, at: 5 };
-  s.prefs = { goal: 'tool', own: 'x', weekly: 4, moment: 'coffee', at: 5 };
+  s.prefs = { phase: 'join', goal: 'tool', own: 'x', weekly: 4, moment: 'coffee', at: 5 };
   assert.deepEqual(r.readBackup(JSON.stringify(s)), s);
   assert.throws(() => r.readBackup('{"hello":1}'));
   assert.throws(() => r.readBackup('nonsense'));

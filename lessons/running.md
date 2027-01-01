@@ -2,7 +2,6 @@
 id: running
 title: What is actually running?
 short: Programs
-loop: 0
 minutes: 5
 can: explain which programs work together when a machine runs
 yours:
@@ -69,9 +68,9 @@ This is from a real LinuxCNC simulator, shortened to four lines:
 
 ```text
 axis       the window you see and click
-milltask   reads G-code and decides what comes next
-io         looks after tools, coolant and emergency stop state
-rtapi_app  runs the fast control loop, over and over
+milltask   reads the G-code
+io         tools, coolant, stop state
+rtapi_app  the fast control loop
 ```
 
 Each one is a **process**: a program that is running right now. A **program** is only a file on the disk until someone starts it.

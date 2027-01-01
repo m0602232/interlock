@@ -1,14 +1,39 @@
 {
-  "version": "2027-01-01",
-  "start": "checks/start.md",
-  "lessons": [
-    "lessons/running.md",
-    "lessons/terminal.md",
-    "lessons/config.md",
-    "lessons/hal.md",
-    "lessons/git.md",
-    "lessons/ask-ai.md"
+  "phases": [
+    {
+      "id": "join",
+      "title": "Work on real projects with AI",
+      "about": "How projects are built, shared and changed, and how to direct and check an AI. Works for any kind of project.",
+      "start": "checks/join-start.md",
+      "lessons": [
+        "lessons/project.md",
+        "lessons/github.md",
+        "lessons/reading.md",
+        "lessons/brief.md",
+        "lessons/verify.md",
+        "lessons/publish.md"
+      ],
+      "missions": ["missions/first-fix.md", "missions/first-pr.md"],
+      "final": ["checks/join-final-a.md", "checks/join-final-b.md"]
+    },
+    {
+      "id": "linuxcnc",
+      "title": "LinuxCNC from the inside",
+      "about": "Optional. For people who want to change LinuxCNC setups and haven't done so before.",
+      "start": "checks/linuxcnc-start.md",
+      "lessons": [
+        "lessons/running.md",
+        "lessons/terminal.md",
+        "lessons/config.md",
+        "lessons/hal.md"
+      ],
+      "missions": ["missions/simulator.md", "missions/interlock.md"],
+      "final": []
+    }
   ],
-  "missions": ["missions/simulator.md", "missions/interlock.md"],
-  "final": ["checks/final-a.md", "checks/final-b.md"]
+  "later": [
+    "Build a small automation tool that keeps running",
+    "Talk to real devices: serial, MQTT and Modbus",
+    "Look after a project that others use"
+  ]
 }
