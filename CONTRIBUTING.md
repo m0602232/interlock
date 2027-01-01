@@ -42,4 +42,5 @@ Questions come in three kinds: options (the normal one), `kind: line`, where the
 - It has two tasks for each lesson, `level: 1` and a harder `level: 2`. Only two right answers that the reader was sure about put a lesson aside.
 - Every task in a final check names its `lesson`, so that the app can suggest it again.
 - Write the right option so that it isn't the longest or the most careful one. The checks stop you if that happens too often.
+- A "Say it yourself" question lists its `points`, so that people compare their answer point by point.
 - Say what the reader has covered, and not that they can do it. Only missions are about doing.

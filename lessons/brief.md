@@ -61,6 +61,10 @@ questions:
     scene: "tempwatch should also warn when it gets too cold. Use all five parts, and decide what the facts leave open."
     ask: "Write the brief for the agent."
     model: "Goal: print TOO COLD below cold_limit, a new value in settings.toml, 5 by default. Exactly 5 is OK. Context: the program is tempwatch.py, and today settings.toml only holds limit = 45. Limits: TOO HOT and NO READING work as before, and old settings files without cold_limit must still work. Done means: the old tests pass, and there are new tests for 4.9, 5 and a settings file without cold_limit. First step: show me your plan and wait."
+    points:
+      - "The exact result, with a limit for \"too cold\""
+      - "What must stay as it is"
+      - "How the agent proves that it's finished"
     card: five-parts
 cards:
   - id: what-instead

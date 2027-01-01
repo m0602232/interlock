@@ -25,17 +25,17 @@ questions:
       - "LICENSE"
     answer: 1
     why: "requirements.txt or pyproject.toml lists the other software that a Python project needs."
-  - id: range
+  - id: tested-really
     level: 2
     lesson: project
-    scene: "A Python project needs a library called sensorlib. Its list says: sensorlib>=2,<3. The library has the versions 2.0, 2.9 and 3.1."
-    ask: "Which version do you get when you install the project today?"
+    scene: "The README of a project on GitHub says: \"Every change is tested automatically.\" You want to see whether that is true."
+    ask: "Where do you look?"
     options:
-      - "2.9"
-      - "3.1"
-      - "2.0"
+      - "In the folder .github/workflows"
+      - "In the folder tests, to see how many tests there are"
+      - "In CONTRIBUTING.md, where the rules for changes are"
     answer: 1
-    why: "The list asks for at least 2, but below 3. The installer normally takes the newest version that fits."
+    why: "The workflow files say what GitHub starts by itself, and when. A folder full of tests may never be run, and a rule may never be followed. The Actions page shows the latest results."
   - id: split
     level: 1
     lesson: github
@@ -92,17 +92,17 @@ questions:
       - "5"
     answer: 1
     why: "Every cool reading sets count back to 0. After 41 it starts again, and only 55 follows. So it counts hot readings in a row, and not all of them."
-  - id: eleven-files
+  - id: unknown-package
     level: 1
     lesson: brief
-    scene: "Your small program warns you when a machine gets too hot. You ask an AI agent to \"improve the alarm\". It changes eleven files."
-    ask: "What did your request lack most?"
+    scene: "An AI agent is building you a small program. It wants to install a package, which is code written by other people. You have never heard of it. A friend says: \"Allow it, and if it causes trouble, tell the agent to remove it.\""
+    ask: "What is wrong with that advice?"
     options:
-      - "What should be better"
-      - "Which programming language it is written in"
-      - "A list of the files that belong to the project"
+      - "The package can act while it is being installed"
+      - "An agent can install packages, but it can't remove them"
+      - "Nothing, as long as it is used only in this project"
     answer: 1
-    why: "The agent can look up the language and the files. Only you know what you wanted."
+    why: "Installing can already run the package's own code, with your rights on your PC. So look first at who makes it, and whether you need it."
   - id: duplicates
     level: 2
     lesson: brief
@@ -154,9 +154,9 @@ questions:
     scene: "You put your program on GitHub yesterday. Today you see that it contains a password. You delete that line and send the new version."
     ask: "What about the password?"
     options:
-      - "Change it, whatever else you do"
-      - "It is safe, since the newest version doesn't show it"
-      - "It is safe, unless somebody has downloaded the program"
+      - "Change it"
+      - "Nothing more, since the newest version doesn't show it"
+      - "Nothing more, unless somebody has downloaded the program"
     answer: 1
     why: "The old version is still in the project's history, where anyone can look. Only a new password helps."
   - id: licence-mix
@@ -173,6 +173,6 @@ questions:
 ---
 ## What do you know already?
 
-There is one task for each lesson. If you solve it and are sure, you get a harder one. Two right answers put a lesson aside as "probably known". If the first tasks are all new to you, it stops early.
+Your answer to the first question may put a lesson on your list without a task. Every other lesson has one. If you solve it and are sure, you get a harder one. Two right answers put a lesson aside as "probably known". If the first tasks are all new to you, it stops early.
 
 Use no AI, and say so when you guess. A lucky guess would only hide a lesson that you need.

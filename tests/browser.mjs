@@ -88,7 +88,7 @@ try {
       if (l.example && i) { assert.equal(await page.locator('.again').count(), 1); assert.ok(!await page.locator('.again .flow').isVisible()); }
       for (const part of l.screens[i].parts.filter(x => x.type === 'ask')) {
         const q = l.questions.find(x => x.id === part.id);
-        if (q.kind === 'explain') { await page.fill(`#say-${l.id}-${q.id}`, 'my words'); await page.click('.reveal'); await page.click('[data-g="1"]'); }
+        if (q.kind === 'explain') { await page.fill(`#say-${l.id}-${q.id}`, 'my words'); await page.click('.reveal'); if (q.points) { for (const b of await page.locator('.points input').all()) await b.check(); if (l.id === 'github') await page.locator('.points input').last().uncheck(); await page.click('.compared'); assert.match(await page.textContent('.why'), l.id === 'github' ? /2 of 3/ : /All of it was there/); } else await page.click('[data-g="1"]'); }
         else { await page.click(`.ask [data-k="${correct(q)}"]`); await page.click('[data-s="1"]'); assert.match(await page.textContent('.ask .why'), /^Right/); }
       }
       await snap(`${l.id}-${i + 1}`);

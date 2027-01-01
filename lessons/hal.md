@@ -53,6 +53,9 @@ questions:
     kind: explain
     ask: "The circuit gives the right result in every test. Why may you still not use it as the emergency stop of a real machine?"
     model: It depends on the computer, the software and the settings all working. A real emergency stop or door guard must cut power even if the computer has crashed.
+    points:
+      - "The circuit works only while the computer works"
+      - "An emergency stop must cut the power by itself"
     card: not-estop
 cards:
   - id: and-or

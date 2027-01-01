@@ -45,6 +45,10 @@ questions:
     kind: explain
     ask: What belongs in the INI file, the HAL file and the G-code?
     model: INI holds the machine's numbers and choices, such as units, speeds and limits. HAL holds the connections between signals. G-code holds the movements for one job.
+    points:
+      - "INI: the machine's numbers and limits"
+      - "HAL: the connections between signals"
+      - "G-code: the movements for one job"
     card: three-files
 cards:
   - id: units

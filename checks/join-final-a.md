@@ -54,15 +54,16 @@ questions:
       - "With a comment in the first one, so that they fix it themselves"
     answer: 1
     why: "Separate branches keep separate matters apart. A commit on the waiting branch would become part of that review."
-  - id: two-agree
-    lesson: verify
-    ask: Two AI tools agree that a sensor library has a method called read_all. What do you do?
+  - id: at-home
+    lesson: publish
+    scene: "You copy part of a GPL program into the program that controls your own machine. Only you use it, and you don't give it to anyone."
+    ask: "What does the GPL ask of you now?"
     options:
-      - "Look for it in the library itself"
-      - "Use it, since two independent answers agree"
-      - "Ask a third one, and go with the majority"
+      - "Nothing yet"
+      - "To name the original author on your website or GitHub page"
+      - "To publish your whole program under the GPL"
     answer: 1
-    why: They learned from similar texts and can share a mistake. The library itself has the answer.
+    why: "You may use and change GPL programs in private as you like. The duties begin when you pass the program on, and then others must get the code on the same terms."
 ---
 ## New problems, no help
 

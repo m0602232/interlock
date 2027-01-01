@@ -51,7 +51,7 @@ Now send the branch to GitHub:
 git push -u origin fix-missing-reading
 ```
 
-The first time, a browser window may open and ask you to sign in to GitHub. At the end, the answer should name your branch.
+On Windows, a browser window should open the first time and ask you to sign in to GitHub. On Linux, you signed in with `gh auth login` in the first mission. If Git asks for a password, don't type your GitHub password, because GitHub doesn't accept it here. Enter `gh auth login` first, and then try again. At the end, the answer should name your branch.
 
 ## Open the pull request
 

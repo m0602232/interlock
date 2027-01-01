@@ -61,6 +61,7 @@ for (const path of listed) {
     for (const id of own) for (const level of [1, 2]) if (l.questions.filter(q => q.lesson === id && q.level === level).length !== 1) say(`needs exactly one task of level ${level} for the lesson "${id}"`);
     for (const o of l.before?.options ?? []) if (o.new && o.new !== 'all') for (const id of o.new) if (!own.includes(id)) say(`"before" names the lesson "${id}", which isn't in this phase`);
   } else if (check) for (const q of l.questions) if (!q.lesson) say(`question "${q.id}" needs a "lesson", so that the app can suggest it again`);
+  if (lesson) for (const q of l.questions) if (q.kind === 'explain' && !(q.points?.length >= 2)) say(`question "${q.id}" needs "points", the 2 or 3 things a good answer contains`);
   for (const q of l.questions) if (q.options) { choices++; if (String(q.options[q.answer - 1]).length >= Math.max(...q.options.map(o => String(o).length))) longest++; }
   for (const c of l.cards) if (!c.front || !c.back) say(`card "${c.id}" needs both "front" and "back"`);
 

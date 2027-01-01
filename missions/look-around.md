@@ -5,14 +5,14 @@ short: Look around
 minutes: 10
 where: Phone
 example: tempwatch
-scene: "You have read about issues, commits and workflows. Now you look at the real ones. You only look, so nothing can break, and you need no account."
+scene: "The lessons talk about issues, commits and workflows. Here you look at real ones. You only look, so nothing can break, and you need no account."
 can: find the main parts of a project on GitHub
 questions:
-  - id: known-problem
-    ask: What does the README of tempwatch say under "Known problem"?
-    options: ["A missing reading is reported as OK", "The program is slow with large files", "It works only on Windows"]
-    answer: 1
-    why: The owners know about the fault and tell you before you find it yourself. A README like that is a good sign.
+  - id: needs-python
+    ask: What is the oldest version of Python that tempwatch works with, according to its README?
+    options: ["3.9", "3.11", "3.13"]
+    answer: 2
+    why: "It says 3.11 or newer, and nothing else. A good README tells you what you need before you install anything. Did you also see \"Known problem\"? The owners tell you about the fault before you find it yourself."
   - id: why-commits
     kind: explain
     ask: Choose one commit that you opened. What was changed, and did the message tell you why?
@@ -31,9 +31,11 @@ Each link opens GitHub in a new tab. Come back here after each step. GitHub's pa
 
 [Open tempwatch's folder](https://github.com/m0602232/interlock/tree/main/practice/tempwatch)
 
-You see its files. Below them is the README, the text that people read first. Scroll down and read it. It takes one minute.
+tempwatch sits in a folder of a larger project: the repository of the Interlock app, which you are using now. So everything after this step is about both of them.
 
-[[ask:known-problem]]
+You see tempwatch's files. Below them is the README, the text that people read first. Scroll down and read it. It takes one minute.
+
+[[ask:needs-python]]
 
 ## See what has been changed
 

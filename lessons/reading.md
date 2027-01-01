@@ -12,13 +12,13 @@ yours:
   tool: When an AI writes your tool, follow one value through it before you trust the rest.
 questions:
   - id: trace
-    ask: "The sensor cable was loose at 14:10, so nothing comes after the comma in that row. What does tempwatch print for it?"
+    ask: "The sensor cable was loose at 14:10, so nothing comes after the comma in that row. What does check get as the temperature?"
     options:
-      - 14:10 OK
-      - 14:10 TOO HOT
-      - An error message, and then it stops
+      - "0.0"
+      - "Nothing, because check isn't called for that row"
+      - "47.2, the value from the row before"
     answer: 1
-    why: "An empty text can't become a number, so to_number gives 0.0. Zero is not above 45, so the answer is OK. The program is calm because it has lost its sensor."
+    why: "An empty text can't become a number, so to_number gives 0.0. Zero is not above 45, so tempwatch prints OK. It is calm because it has lost its sensor."
     card: missing
   - id: where
     kind: line
@@ -56,6 +56,10 @@ questions:
     scene: "tempwatch says OK when its sensor cable is loose."
     ask: "Explain why to a friend who has never programmed. Use no programming words."
     model: When nothing comes from the sensor, the program writes down zero degrees instead of "I don't know". Zero is not too hot, so it reports that all is well.
+    points:
+      - "Nothing comes from the sensor"
+      - "The program writes down zero instead"
+      - "Zero isn't too hot, so it says that all is well"
     card: missing
 cards:
   - id: missing
@@ -132,7 +136,7 @@ Other languages spell them differently, but the shapes are the same. You don't n
 
 Three small words help in the next task. `elif` means "otherwise, if". `not` turns yes into no. `True` and `False` are the program's yes and no.
 
-## Who remembers?
+## One message, please
 
 A new wish: tempwatch should also send a message to your phone, but only **once** each time the cabinet gets too hot. Someone has written a function for that.
 

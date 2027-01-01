@@ -41,6 +41,9 @@ questions:
     kind: explain
     ask: Explain the difference between a program and a process, as if to a friend.
     model: A program is a file stored on disk. A process is that program running right now. One program can have several processes, or none.
+    points:
+      - "A program is a file that waits on the disk"
+      - "A process is a program that is running"
     card: process
 cards:
   - id: process

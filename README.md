@@ -2,8 +2,8 @@
 
 Short lessons on working with real software projects and AI tools, for people who like machines and automation.
 
-- Phases with their own starting point, so you can skip what you know
-- Phone lessons of 5 to 9 minutes, and PC missions on a real small project
+- Phases with their own starting point, which skips only what you clearly know
+- Phone lessons of 6 to 11 minutes, and missions on a real small project
 - An optional track about LinuxCNC
 - Questions before answers, and review cards that return just before you forget
 - Works offline. Your progress stays with you
@@ -20,7 +20,7 @@ Everything is taught in simulation. Finishing it doesn't qualify anyone to commi
 |---|---|
 | `lessons/` | One text file per lesson. `index.json` sets the phases and the order |
 | `examples/` | The introduction to the example program that lessons share |
-| `missions/` | The PC missions |
+| `missions/` | The missions, one for the phone and the rest for a PC |
 | `checks/` | The starting checks, the final checks, and `validate.mjs`, which checks every file |
 | `practice/` | A small program with a real bug, for the PC missions |
 | `app/` | The program. `rules.js` decides what to review and when, `main.js` draws the screens |

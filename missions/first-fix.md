@@ -24,7 +24,9 @@ sources:
 
 tempwatch is a real program in this app's public repository on GitHub, `m0602232/interlock`. Its fault is real too.
 
-You need a Windows, Mac or Linux PC, a free GitHub account, and an AI coding agent. That is an AI that can open and change files in a folder. A chat app on the phone can't do that. No machine, no LinuxCNC.
+You need a Windows, Mac or Linux PC, a free GitHub account, and an AI. The best kind here is a coding agent, which can open and change files in a folder. An ordinary AI chat works too, and then you move the text yourself. No machine, no LinuxCNC.
+
+No GitHub account yet? Make one at `github.com/signup`, and confirm your e-mail address before you go on.
 
 You can do this in parts. After "Get the project" is a good place to stop.
 
@@ -34,7 +36,7 @@ You can do this in parts. After "Get the project" is a good place to stop.
 
 Open this page on the PC too, so that you can copy the commands: `m0602232.github.io/interlock`
 
-On Windows, open the Start menu, type **Terminal** and open it. Paste one command at a time and press Enter. Git keeps the versions of a project, and Python runs the program. 
+**On Windows:** open the Start menu, type **Terminal** and open it. Paste one command at a time and press Enter. Git keeps the versions of a project, and Python runs the program. 
 
 `winget` is Microsoft's own installer. These two commands install Git, from the Git project, and Python, from the Python Software Foundation. Windows may ask for permission for these two, and that is expected.
 
@@ -46,7 +48,19 @@ winget install --id Git.Git -e
 winget install --id Python.Python.3.13 -e
 ```
 
-Close Terminal and open it again. Check that both answer with a version number:
+**On Linux** with Debian or Ubuntu, such as a LinuxCNC PC, one command does it. `gh` is GitHub's own tool, and you need it to sign in:
+
+```bash
+sudo apt install git python3 gh
+```
+
+Then sign in. Choose **GitHub.com** and **HTTPS**, and answer yes when it asks about signing in Git:
+
+```bash
+gh auth login
+```
+
+**On both:** close Terminal and open it again. Check that both answer with a version number:
 
 ```bash
 git --version
@@ -60,7 +74,7 @@ You need Python 3.11 or newer. If `python` isn't found or opens the Microsoft St
 
 ## Get an AI agent
 
-Skip this if you already use one. This mission uses **Claude Code** as the example. The Interlock app was written with it. Others, such as OpenAI's Codex or Google's Gemini CLI, do the same job.
+Skip this if you already use one, or if you would rather use a free AI chat. This mission uses **Claude Code** as the example. The Interlock app was written with it. Others, such as OpenAI's Codex or Google's Gemini CLI, do the same job.
 
 - **Cost:** Claude Code isn't part of Claude's free plan. You need a paid plan or a paid account for its maker's service. Look at the price before you install anything.
 - **What leaves your PC:** the agent sends your requests, and the files it reads, to the company that runs the AI. Here everything is public anyway. Think about it before you use it on private files.
@@ -75,7 +89,7 @@ Close Terminal and open it again.
 
 ## Get the project
 
-You need a copy on GitHub that you are allowed to change. If `m0602232` is your own account, you have it already. Everyone else makes a **fork**: sign in to GitHub, open [the repository](https://github.com/m0602232/interlock), and press **Fork**.
+You need a copy on GitHub that you are allowed to change. If `m0602232` is your own account, you have it already. Everyone else makes a **fork**: sign in to GitHub, open [the repository](https://github.com/m0602232/interlock), press **Fork**, and then **Create fork**.
 
 The first command copies the project to your PC, into a new folder named `interlock`. Put your own account name in place of `YOUR-NAME`. The second command goes into the practice folder.
 
@@ -134,6 +148,17 @@ First step: show me the cause and your plan. Wait for my answer before you edit.
 ```
 
 Does its plan match what you saw? If not, say so before it edits. If it does, tell it to go ahead. Read each question it asks before you agree.
+
+## No agent? Use a chat
+
+Skip this if the agent did the work.
+
+1. Open `tempwatch.py` and `test_tempwatch.py` from the practice folder in a text editor. On Windows you can enter `notepad tempwatch.py`.
+2. Paste the brief into your AI chat. Below it, paste the text of both files, each with its name.
+3. When you agree with its plan, ask for both files in full.
+4. Replace the text in each file with the new one, and save.
+
+A chat doesn't see the project on your PC, so don't trust it if it says that the tests pass. You find that out in the next step. It's more work, but you see every part of it.
 
 ## Check its work
 

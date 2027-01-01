@@ -53,6 +53,10 @@ questions:
     kind: explain
     ask: An AI gives you a command you don't know. What do you check before you run it?
     model: What it changes or deletes, which folder it acts on, whether it needs sudo, and how I would undo it. If I can't answer, I ask for an explanation first.
+    points:
+      - "What it changes or deletes"
+      - "Where it acts"
+      - "How to undo it"
     card: sudo
 cards:
   - id: tilde

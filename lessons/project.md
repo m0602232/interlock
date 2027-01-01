@@ -64,6 +64,10 @@ questions:
     kind: explain
     ask: "You found a program on GitHub that could run part of your workshop. What do you look at before you depend on it?"
     model: Whether someone still answers issues, which licence it has, what it depends on, whether it has tests that run by themselves, and whether others report the problem I would have. Then I try it on something that doesn't matter.
+    points:
+      - "Whether someone still answers"
+      - "Its licence"
+      - "What it depends on, or whether it is tested"
     card: alive
 cards:
   - id: workflows

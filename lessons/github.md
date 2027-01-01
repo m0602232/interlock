@@ -51,15 +51,19 @@ questions:
     options:
       - "git revert"
       - "git restore"
-      - "git reset, and then send the older history to GitHub by force"
+      - "git reset"
     answer: 1
-    why: "restore only brings back what is already committed, and the bad change is part of that. Forcing old history onto GitHub breaks the copy that everyone else has. revert keeps the history and adds the correction on top."
+    why: "restore only brings back what is already committed, and the bad change is part of that. reset takes the change out of the history, which breaks the copies that others already have. revert keeps the history and adds the correction on top."
     card: undo
   - id: own-words
     kind: explain
     scene: "You have fixed the fault. tempwatch used to count a missing temperature as 0 degrees and print OK. Now it prints NO READING. The owner knows nothing about this yet. You may decide how you tested it."
     ask: "Write the description for your pull request, in two or three sentences."
     model: '"When the sensor is unplugged, the reading is empty and tempwatch printed OK. It now prints NO READING. I added a test for an empty reading and checked that real temperatures, including 0, work as before." It says why, what, and how you know.'
+    points:
+      - "Why it is needed: what went wrong"
+      - "What changes"
+      - "How you know that it works"
     card: description
 cards:
   - id: ask-first

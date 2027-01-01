@@ -31,22 +31,22 @@ questions:
       3: That one works. It's the case that was asked for, which is why the fault beside it is easy to miss.
     card: zero
   - id: red-first
-    scene: "The agent repaired the missing reading and added a test for it. The test passes. You still have the old code, from before the repair."
+    scene: "The agent repaired the missing reading and added a test for it. The test passes."
     ask: "How do you find out whether the test really checks the repair?"
     options:
       - "Run it against the old code"
       - "Run it several times, to see that it always passes"
-      - "Have a second AI read the test and confirm it"
+      - "Have a second AI read the test and compare it with the repair"
     answer: 1
-    why: "There it should fail. A test that passes with and without the repair says nothing about it. Seeing it fail once is the cheapest proof there is. The first PC mission shows the commands."
+    why: "Git still has the code from before the repair, and there the test should fail. A test that passes with and without the repair says nothing about it. The first PC mission shows the commands."
     card: red-first
   - id: invented
     scene: "The agent writes csv.DictReader(file, comment=\"#\") and says that comment is a standard option. You have never seen it."
     ask: "What settles it?"
     options:
       - "Running that line"
-      - "Asking the agent whether it is sure"
-      - "Asking a second AI, and trusting it if they both agree"
+      - "Asking the agent to check its answer again"
+      - "Asking a second AI that knows nothing about the first one"
     answer: 1
     why: "There is no such option, and Python stops with \"unexpected keyword argument\". A well-known library for tables does have it, so the mistake sounds right. Two AIs can share it. Python's own documentation would also settle it."
     card: invented
@@ -71,6 +71,10 @@ questions:
     scene: "You asked an agent to make tempwatch print NO READING when a temperature is missing. It says: \"Done. All 5 tests pass.\" One of the five is new."
     ask: "What do you do before you accept it?"
     model: I read the whole diff and look for changes I didn't ask for. I check that the new test fails on the old code. I run the program myself with an empty reading, a zero and a normal value. Then I commit.
+    points:
+      - "Reading every changed line"
+      - "Running the new test on the old code"
+      - "Trying unusual readings, such as an empty one and zero"
     card: done
 cards:
   - id: zero
@@ -114,8 +118,6 @@ You do the same with a part from a new supplier. Is it the part I ordered? Does 
 ## Does the test test anything?
 
 A **test** is a small piece of code. It runs part of the program with a known input and compares the result with the right answer. If they match, the test passes.
-
-You have both versions, because Git keeps the old code as well as the new.
 
 [[ask:red-first]]
 

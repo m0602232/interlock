@@ -59,6 +59,10 @@ questions:
     scene: "Someone finds tempwatch on GitHub. They have never heard of it and want to know whether to try it."
     ask: "Write the first three sentences of its README."
     model: "\"tempwatch warns you when a machine's electronics cabinet gets too hot. It reads temperatures from a file, and needs only Python 3.11 or newer. It is not a safety device: if the PC stops, so do the warnings.\" It says what it does, what you need, and where its limits are."
+    points:
+      - "What it does"
+      - "What you need to run it"
+      - "What it isn't good for"
     card: readme
 cards:
   - id: no-licence

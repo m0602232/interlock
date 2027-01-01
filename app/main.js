@@ -272,6 +272,17 @@ function explain(key, q, card, answered) {
   box.querySelector('.reveal').onclick = () => {
     clear();
     const why = box.querySelector('.why');
+    if (q.points) {
+      why.innerHTML = `<p>${inline(q.model)}</p><fieldset class="points"><legend>What was in yours?</legend>${q.points.map(p => `<label><input type="checkbox">${inline(p)}</label>`).join('')}</fieldset><button type="button" class="compared">Done comparing</button>`;
+      why.querySelector('.compared').onclick = e => {
+        const boxes = [...why.querySelectorAll('input')], had = boxes.filter(b => b.checked).length, ok = had === boxes.length;
+        rules.recordAnswer(S(), key, ok, false, card); store.save();
+        boxes.forEach(b => { b.disabled = true; });
+        e.target.replaceWith(el(`<p><b>${ok ? 'All of it was there.' : `${had} of ${boxes.length}. The rest comes back in your review.`}</b></p>`));
+        answered();
+      };
+      return;
+    }
     why.innerHTML = `<p>${inline(q.model)}</p><div class="sure"><p>How did yours compare?</p><button type="button" data-g="1">I had the main point</button><button type="button" data-g="0">I missed something</button></div>`;
     why.querySelectorAll('button').forEach(b => { b.onclick = () => {
       const ok = b.dataset.g === '1';
@@ -344,7 +355,7 @@ function checkView(c) {
     if (again.length && start?.known) Object.assign(start, { known: start.known.filter(id => !again.includes(id)), at: Date.now() });
     store.save();
     const next = nextLesson(), todo = lessons(ph).filter(l => !done(l.id) && !knows(l));
-    const names = ids => ids.map(id => `"${file[id].title}"`).join(', ').replace(/, ([^,]*)$/, ' and $1');
+    const names = ids => { const t = ids.map(id => `"${file[id].title}"`), last = t.pop(); return t.length ? `${t.join(', ')} and ${last}` : last; };
     const first = s.checks[byPath(ph.final[0] ?? '')?.id];
     const [head, text] = c.adaptive
       ? !res.known.length ? ['You start with lesson one', `${fresh.length === lessons(ph).length ? 'This is new to you, so there was nothing to test.' : 'None of the lessons is clearly familiar, so you skip nothing.'} ${res.rank === 'start' ? 'The simpler explanations open by themselves, and you can close them.' : ''}`]
@@ -356,6 +367,7 @@ function checkView(c) {
     const go = again.length ? [`#lesson-${again[0]}`, file[again[0]].title] : !c.adaptive ? ['#missions', 'Missions'] : !goal ? ['#me', 'Choose your goal'] : next ? [`#lesson-${next.id}`, next.title] : ['#missions', 'Missions'];
     const shown = a => a.q.kind === 'line' ? `<code>${esc(a.q.code.split('\n')[[a.q.answer].flat().at(-1) - 1].trim())}</code>` : inline(a.q.options[a.q.answer - 1]);
     show(el(`<article class="lesson end"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><h1>${head}</h1></div></header><div class="wrap narrow body"><p>${esc(text)}</p>
+      ${fresh.length && fresh.length < lessons(ph).length ? `<p>${esc(names(fresh))} got no task. It is on your list because of what you said about your experience.</p>` : ''}
       ${again.length ? `<p>Worth reading again: ${esc(names(again))}.</p>` : ''}
       <div class="steps"><a class="back" href="#home">Home</a><a class="next" href="${go[0]}">${esc(go[1])}</a></div>${total ? '<h2>Your answers</h2>' : ''}
       ${asked.map(a => `<section class="ask review">${situation(a.q)}<h3>${inline(a.q.ask)}</h3><p class="${ok(a) ? 'ok' : 'bad'}">${ok(a) ? (c.adaptive && !a.sure ? 'Right, but not sure' : 'Right') : a.pick ? 'Not this time' : 'Not sure'}</p>${ok(a) ? '' : `<p><b>${shown(a)}</b></p>`}<p>${inline(a.q.why)}</p></section>`).join('')}</div></article>`));
