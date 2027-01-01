@@ -70,6 +70,7 @@ pre span{display:block;min-width:max-content}.add{background:light-dark(#d5e8fa,
 .lines .right{border-color:var(--ok);box-shadow:inset 5px 0 var(--ok)}.lines .wrong{border-color:var(--bad)}
 .wide{grid-column:1/-1}
 .lines.words button{min-width:0;white-space:normal}.lines.words code{font:inherit;font-size:16px}
+.ask>.unsure{margin:0 0 14px}.half{color:var(--soft,inherit);border-top:1px solid var(--line,#c5d2de);padding-top:14px}.only{display:block;padding:14px 16px;border:2px solid var(--line,#c5d2de);border-radius:8px;text-decoration:none;color:inherit}
 .situation{margin:0 0 12px}
 .unsure{color:var(--soft)!important}.sure{display:flex;flex-wrap:wrap;gap:10px}.sure[hidden]{display:none}.sure p{width:100%;margin:0;font-weight:700}.sure button{flex:1;text-align:center;font-weight:700}
 .reveal,.me section>button{font-weight:700;color:var(--link);border-color:var(--link);text-align:center;width:100%;margin-bottom:14px}

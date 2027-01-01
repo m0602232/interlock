@@ -2,9 +2,9 @@
 id: reading
 title: Follow code you didn't write
 short: Reading code
-minutes: 8
+minutes: 10
 example: tempwatch
-scene: "The sensor cable has come loose, so a temperature is missing from the file. tempwatch still says OK. You want to find out why, by reading its code."
+scene: "The sensor cable has come loose, so a temperature is missing from the file. What does tempwatch do then? You want to find out before it matters, by reading its code."
 can: follow a value through code and find where it goes wrong
 yours:
   machine: Macros and machine scripts read the same way. Pick one value, such as a tool length, and follow it.
@@ -45,9 +45,9 @@ questions:
               return True
           return False
     options:
-      - The new value of already_warned is lost when the function ends
-      - The comparison with the limit points the wrong way
-      - return True comes before already_warned has been changed
+      - "It forgets what it has changed"
+      - "The comparison with the limit points the wrong way"
+      - "It returns True before already_warned has been changed"
     answer: 1
     why: "The names inside a function belong to the function. It changes its own copy, and the main program never hears of it, so the next call starts with False again. Each line looks right. You only find this by asking who remembers the value."
     card: remembers
@@ -139,6 +139,22 @@ A new wish: tempwatch should also send a message to your phone, but only **once*
 The main program sets `already_warned` to False when it starts. It calls the function for every new reading, and sends a message when the answer is True.
 
 [[ask:forgets]]
+
+:::simpler
+Follow the value through two hot readings, 47 and then 48:
+
+```text
+47 comes in
+  main program hands over   False
+  function changes its copy to True
+  answer: True, so a message goes out
+48 comes in
+  main program hands over   False
+  answer: True, so a second message
+```
+
+The main program still has its old False. Nobody told it about the change.
+:::
 
 :::deeper
 Two habits find this kind of fault quickly. Print the value on both sides of a step and compare. Or ask an AI to make a table with one row per step and one column per value, and check the table against a real run.

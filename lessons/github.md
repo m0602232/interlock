@@ -2,7 +2,7 @@
 id: github
 title: How a change gets accepted
 short: GitHub
-minutes: 8
+minutes: 11
 example: tempwatch
 scene: "You use tempwatch and have found a fault. When the sensor cable comes loose, the temperature is missing from the file, and tempwatch still says OK. You want to get this fixed in the original project, which belongs to someone else."
 can: take a change from a problem to an accepted pull request
@@ -15,9 +15,9 @@ questions:
     scene: "Besides the fix, you would like tempwatch to draw graphs, which is a large new feature. The owners don't know you."
     ask: "What gives it the best chance of being accepted?"
     options:
-      - Ask in an issue whether they want it, before you build it
-      - Build and test all of it first, so there is something to judge
-      - Publish your own version, and link to it from an issue
+      - "Ask first, in an issue, whether they want it"
+      - "Build and test all of it first, so there is something to judge"
+      - "Publish your own version first, and link to it from an issue"
     answer: 1
     why: "The people who accept it must also look after it for years. If they don't want the feature, they will refuse it, however well it is built."
     card: ask-first
@@ -39,19 +39,19 @@ questions:
     scene: "You sent tempwatch a pull request that corrects one line in its manual. An automatic check turns red, and the failure is in a program file you never touched."
     ask: "What do you do first?"
     options:
-      - Read the check's log, and see whether the main branch fails too
-      - Fix the other file as well, so that the check can pass
-      - Ask for a merge anyway, since the failure isn't yours
+      - "Read the log of the failed check"
+      - "Fix the other file as well, so that the check can pass"
+      - "Ask for a merge anyway, since the failure isn't yours"
     answer: 1
-    why: The log tells you what failed. If the main branch fails in the same way, say so in a comment. An unrelated fix only makes your change harder to review.
+    why: "The log tells you what failed. Then see whether the main branch fails in the same way. If it does, say so in a comment. An unrelated fix only makes your change harder to review."
     card: red-check
   - id: undo
     scene: "A change to tempwatch was merged yesterday, and others already have it. It turns out to be wrong."
     ask: "What is the normal way back?"
     options:
-      - git revert, which adds a new commit that undoes it
-      - git restore, which brings back the last committed version
-      - git reset, and then force the older history onto GitHub
+      - "git revert"
+      - "git restore"
+      - "git reset, and then send the older history to GitHub by force"
     answer: 1
     why: "restore only brings back what is already committed, and the bad change is part of that. Forcing old history onto GitHub breaks the copy that everyone else has. revert keeps the history and adds the correction on top."
     card: undo
@@ -92,14 +92,21 @@ An **issue** is a public message on a project's page, about a problem or an idea
 
 ## The path of a change
 
+On your side:
+
 ```text
-issue         a problem or an idea
-fork          your own copy
+fork          your own copy, online
 branch        a separate line of work
 commit        one saved step
 pull request  "please take this"
+```
+
+On the owners' side:
+
+```text
 review        people and checks
-merge         now part of it all
+merge         it joins the main branch
+release       users get the version
 ```
 
 **Git** is the tool that keeps the history, on your own computer. **GitHub** is a website where projects keep that history in public, and where the talking happens. GitLab and Codeberg work in much the same way.
@@ -124,9 +131,24 @@ Many projects test every pull request automatically. Green means passed, red mea
 
 ## The way back
 
-Every saved step can be undone. That is why it's safe to let an AI try things: commit first, and look at the difference afterwards.
+Git can bring back every version of a file that you have committed. So commit first, then let an AI try things, and look at the difference afterwards.
+
+It can't bring back what was never committed, and it can't undo what a command did elsewhere, such as a sent e-mail.
+
+```text
+git restore  drop an edit that you
+             haven't committed
+git reset    move the branch back to
+             an older commit
+git revert   add a commit that undoes
+             an older one
+```
 
 [[ask:undo]]
+
+:::deeper
+Sometimes two people change the same line. Git can't know which one is right, so it stops and marks both versions in the file. This is a **merge conflict**. Nothing is broken. You choose the right text, remove the marks and commit. If you want to start over, `git merge --abort` takes you back.
+:::
 
 :::deeper
 Something broke between two versions, with 60 commits between them? `git bisect` finds the commit that broke it. It picks the middle one, you test it, and it drops the half that can't be guilty. About six tests are enough. An AI agent can run this for you, if you give it a command that fails when the fault is there.

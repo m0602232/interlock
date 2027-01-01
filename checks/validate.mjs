@@ -10,6 +10,7 @@ const lessonPaths = all('lessons'), missionPaths = all('missions');
 const listed = [...all('start'), ...lessonPaths, ...missionPaths, ...all('final')];
 const ids = new Map();
 
+let choices = 0, longest = 0; // a right answer that is always the longest gives itself away
 const exampleIds = index.examples.map(p => parseLesson(readFileSync(p, 'utf8')).id);
 for (const dir of ['lessons', 'missions', 'checks'])
   for (const f of readdirSync(dir)) if (f.endsWith('.md') && !listed.includes(`${dir}/${f}`)) problems.push(`${dir}/${f}: not listed in lessons/index.json, so nobody will see it`);
@@ -51,11 +52,16 @@ for (const path of listed) {
       if (!q.why) say(`${at} has no "why"`);
     }
     if (q.card && !l.cards.some(c => c.id === q.card)) say(`${at} points to the card "${q.card}", which doesn't exist`);
-    if (l.adaptive && !(q.level >= 1 && q.level <= 3 && q.lesson)) say(`${at} needs a "level" from 1 to 3 and a "lesson"`);
+    if (l.adaptive && !(q.level >= 1 && q.level <= 2 && q.lesson)) say(`${at} needs a "level", 1 or 2, and a "lesson"`);
     if (/\b(the )?(first|second|third|last) (one|option|answer)\b/i.test(q.why ?? '') && q.options) say(`${at}: "why" points to an option by its place, but the app shuffles them`);
     if (q.lesson && !lessonPaths.some(p => p.endsWith(`/${q.lesson}.md`))) say(`${at} points to the lesson "${q.lesson}", which doesn't exist`);
   }
-  if (l.adaptive) for (const [level, n] of [[1, 3], [2, 2], [3, 3]]) if (l.questions.filter(q => q.level === level).length < n) say(`needs at least ${n} tasks of level ${level}`);
+  if (l.adaptive) {
+    const own = index.phases.find(p => p.start === path).lessons.map(p => parseLesson(readFileSync(p, 'utf8')).id);
+    for (const id of own) for (const level of [1, 2]) if (l.questions.filter(q => q.lesson === id && q.level === level).length !== 1) say(`needs exactly one task of level ${level} for the lesson "${id}"`);
+    for (const o of l.before?.options ?? []) if (o.new && o.new !== 'all') for (const id of o.new) if (!own.includes(id)) say(`"before" names the lesson "${id}", which isn't in this phase`);
+  } else if (check) for (const q of l.questions) if (!q.lesson) say(`question "${q.id}" needs a "lesson", so that the app can suggest it again`);
+  for (const q of l.questions) if (q.options) { choices++; if (String(q.options[q.answer - 1]).length >= Math.max(...q.options.map(o => String(o).length))) longest++; }
   for (const c of l.cards) if (!c.front || !c.back) say(`card "${c.id}" needs both "front" and "back"`);
 
   const parts = l.screens.flatMap(s => s.parts), asked = parts.filter(p => p.type === 'ask').map(p => p.id);
@@ -77,5 +83,7 @@ for (const path of listed) {
 const sw = readFileSync('sw.js', 'utf8');
 for (const dir of ['app', 'vendor', 'fonts']) for (const f of readdirSync(dir)) if (/\.(js|woff2)$/.test(f) && !sw.includes(`'${dir}/${f}'`)) problems.push(`sw.js: add '${dir}/${f}' to the list, or the app will break offline`);
 
+if (longest / choices > 0.4) problems.push(`the right answer is the longest option in ${longest} of ${choices} questions, so people can guess it. Keep it under 40 percent`);
+
 if (problems.length) { console.error(`${problems.length} to fix:\n\n- ${problems.join('\n- ')}`); process.exit(1); }
-console.log(`All good. Checked ${listed.length} files.`);
+console.log(`All good. Checked ${listed.length} files. The right answer is the longest option in ${longest} of ${choices} questions.`);

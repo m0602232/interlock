@@ -25,7 +25,7 @@ export function emptyState() {
     cards: {},     // "lesson/card" -> { box, due, hot, at }
     answers: [],   // { q, ok, sure, at }
     days: {},      // "YYYY-MM-DD" -> true when you studied
-    checks: {},    // id -> { score, of, at, and for starting checks: rank, known }
+    checks: {},    // id -> { score, of, at, and for starting checks: v, rank, known }
     prefs: { phase: '', goal: '', own: '', weekly: 3, moment: '', at: 0 },
     backup: 0,
   };
@@ -62,27 +62,26 @@ export function dueCards(state, today = day(), exists = () => true) {
     .map(([key]) => key);
 }
 
-// Starting checks: begin in the middle, go up when right and down when wrong.
-// before: [{ id, level, ok }], tasks: [{ id, level }]
-export function nextTask(tasks, before) {
-  const last = before.at(-1);
-  const level = last ? Math.min(3, Math.max(1, last.level + (last.ok ? 1 : -1))) : 2;
-  const left = tasks.filter(t => !before.some(b => b.id === t.id));
-  const near = Math.min(...left.map(t => Math.abs(t.level - level)));
-  const fit = left.filter(t => Math.abs(t.level - level) === near);
-  return fit[Math.floor(Math.random() * fit.length)];
+// Starting checks: one task per lesson. Right and sure brings a second, harder one on the same lesson.
+// tasks: [{ id, level: 1 | 2, lesson }], answers: [{ id, level, lesson, ok, sure }] in the order given.
+// fresh: lessons you have said are new to you. Returns nothing when there is enough to decide.
+export function nextTask(tasks, answers, fresh = []) {
+  const last = answers.at(-1);
+  if (last && last.level === 1 && last.ok && last.sure) return tasks.find(t => t.lesson === last.lesson && t.level === 2);
+  if (answers.length === 3 && answers.every(a => !a.ok)) return undefined; // clearly new, so stop asking
+  return tasks.find(t => t.level === 1 && !fresh.includes(t.lesson) && !answers.some(a => a.lesson === t.lesson));
 }
 
-// ahead: two hard ones solved. start: nothing above the easy level solved.
-export function rank(answers) {
-  const solved = level => answers.filter(a => a.ok && a.level >= level).length;
-  return solved(3) >= 2 ? 'ahead' : solved(2) ? 'middle' : 'start';
-}
-
-// A lesson is known if you solved a task on it above the easy level and missed none.
+// A lesson counts as known only after two right answers that you were sure about.
 export function knownLessons(answers) {
-  const missed = new Set(answers.filter(a => !a.ok).map(a => a.lesson));
-  return [...new Set(answers.filter(a => a.ok && a.level > 1).map(a => a.lesson))].filter(l => !missed.has(l));
+  const both = l => [1, 2].every(level => answers.some(a => a.lesson === l && a.level === level && a.ok && a.sure));
+  return [...new Set(answers.map(a => a.lesson))].filter(both);
+}
+
+// Which extra explanations open by themselves: the simpler ones, none, or the deeper ones.
+export function rank(answers, lessonCount) {
+  if (knownLessons(answers).length >= lessonCount / 2) return 'ahead';
+  return answers.filter(a => a.ok).length * 2 > answers.length ? 'middle' : 'start';
 }
 
 // Days studied since Monday.
@@ -98,9 +97,10 @@ export function awayFor(state, today = day()) {
 }
 
 // How often you are right when you feel sure, and when you guess.
-export function calibration(state) {
+// asked: leaves out tasks where the app never asked how sure you were
+export function calibration(state, asked = () => true) {
   const part = sure => {
-    const list = state.answers.filter(a => a.sure === sure);
+    const list = state.answers.filter(a => a.sure === sure && asked(a.q));
     return { n: list.length, right: list.filter(a => a.ok).length };
   };
   return { sure: part(true), guess: part(false) };

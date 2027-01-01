@@ -35,3 +35,11 @@ Questions come in three kinds: options (the normal one), `kind: line`, where the
 - Wrong options that a sensible person might choose, and a right one that isn't the longest every time.
 - Claims about LinuxCNC that you have run or can link to.
 - Nothing that asks the reader to test on a real machine.
+
+## Starting checks and final checks
+
+- A starting check has `before:`, a question about experience. `new:` lists the lessons that can't be skipped after that answer.
+- It has two tasks for each lesson, `level: 1` and a harder `level: 2`. Only two right answers that the reader was sure about put a lesson aside.
+- Every task in a final check names its `lesson`, so that the app can suggest it again.
+- Write the right option so that it isn't the longest or the most careful one. The checks stop you if that happens too often.
+- Say what the reader has covered, and not that they can do it. Only missions are about doing.

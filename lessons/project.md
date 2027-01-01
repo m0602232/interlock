@@ -2,12 +2,12 @@
 id: project
 title: Find your way around any project
 short: Projects
-minutes: 6
+minutes: 9
 example: tempwatch
 scene: "You have just found tempwatch on GitHub and think it could be useful in your workshop. You have never seen its files before."
 can: open an unfamiliar project and judge whether to build on it
 yours:
-  machine: Try this on LinuxCNC's own repository. Find the workflow files and see what every proposed change must pass.
+  machine: "LinuxCNC is on GitHub too. Open github.com/LinuxCNC/linuxcnc in your browser, and look for the same skeleton: README, licence, tests."
   sensor: Before you buy a sensor, look for its driver project and check when someone last answered an issue.
   tool: Give your tool these same files from the first day. People will find their way without asking you.
 questions:
@@ -19,19 +19,19 @@ questions:
       README.md
       CONTRIBUTING.md
       pyproject.toml
-      .github/workflows/check.yml
+      .github/workflows/main.yml
       src/tempwatch.py
       tests/test_tempwatch.py
     answer: 4
-    why: "GitHub, the website that holds the project, reads the files in .github/workflows and runs them on every proposed change. The tests folder holds the tests, but the workflow decides which of them run, and when."
+    why: "On GitHub, the files in .github/workflows say what starts by itself, and when. The tests folder holds the tests, but a workflow decides which of them run."
     card: workflows
   - id: alive
     scene: "You want to run tempwatch in your workshop for years. You have ten minutes to judge whether someone will still fix it when it breaks."
     ask: "What tells you most?"
     options:
-      - "How recently its issues and pull requests were answered"
-      - "How many stars it has, compared with similar projects"
-      - "How complete its README and website are"
+      - "The dates of the last answers to problem reports"
+      - "The number of stars, compared with similar projects"
+      - "The quality of its README and website"
     answer: 1
     why: Stars and a fine website can outlive the people who did the work. Answers from last month show that someone is still there.
     card: alive
@@ -48,17 +48,17 @@ questions:
       - "pyserial 3.7 and paho-mqtt 2.2"
       - "pyserial 3.5 and paho-mqtt 1.6.1"
     answer: 1
-    why: "Two equals signs mean exactly this version. The other sign means this version or any newer one, and the installer normally takes the newest."
+    why: "Two equals signs mean exactly this version. The other sign means this version or any newer one, and Python's installer normally takes the newest."
     card: pinned
   - id: no-such-file
     scene: "An AI gives you a tour of tempwatch. It says: \"The decision to print TOO HOT is made in alarm.py, line 40.\" You look through all the files, and there is no alarm.py."
     ask: "What do you make of it?"
     options:
-      - Its other claims about the project need checking too
-      - The file is created when the project is installed
-      - It means tempwatch.py, so the rest can be trusted
+      - "Check its other claims too"
+      - "The file is created when the program is installed"
+      - "It means tempwatch.py, so the rest can be trusted"
     answer: 1
-    why: It may have answered from what such projects usually look like, and not from this one. Ask it to open the files and quote the lines.
+    why: "It may have answered from what such projects usually look like, and not from this one. Ask it to open the files and quote the lines."
     card: quote-lines
   - id: own-words
     kind: explain
@@ -102,7 +102,7 @@ tests/          what must keep working
 
 Names vary. `pyproject.toml` is for Python. Projects in other languages have `package.json`, `Cargo.toml` or `platformio.ini`, and they do the same job.
 
-Many projects live on **GitHub**, a website for sharing them. An **issue** there is a reported problem or a question. A **pull request** is a proposed change. **Stars** are like bookmarks: people click one to show interest.
+Three more words from GitHub. An **issue** is a reported problem or a question. A **pull request** is a proposed change. **Stars** are like bookmarks: people click one to show interest.
 
 :::simpler
 Think of a machine you have never seen. You look for the nameplate, the manual, the wiring diagram and the service log before you look inside. A project has all four.

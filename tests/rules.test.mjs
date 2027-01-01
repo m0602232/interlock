@@ -43,19 +43,31 @@ test('a long break never brings more than ten cards', () => {
   assert.equal(r.dueCards(s, T).length, 10);
 });
 
-test('a starting check goes up and down, and ranks fairly', () => {
-  const tasks = [1, 1, 1, 2, 2, 3, 3, 3].map((level, i) => ({ id: 't' + i, level }));
-  const play = oks => { const b = []; for (const ok of oks) { const t = r.nextTask(tasks, b); assert.ok(!b.some(x => x.id === t.id)); b.push({ id: t.id, level: t.level, ok }); } return b; };
-  assert.deepEqual(play([true, true, false, true]).map(x => x.level), [2, 3, 3, 2]);
-  assert.deepEqual(play([false, false, false, false]).map(x => x.level), [2, 1, 1, 1]);
-  assert.equal(r.rank(play([true, true, true, false])), 'ahead');
-  assert.equal(r.rank(play([true, false, true, false])), 'middle');
-  assert.equal(r.rank(play([false, true, false, true])), 'start');
+const tasks = ['a', 'b', 'c', 'd'].flatMap(lesson => [1, 2].map(level => ({ id: lesson + level, lesson, level })));
+// Plays a starting check. say(task) gives [right, sure].
+const play = (say, fresh) => { const done = []; for (let t; (t = r.nextTask(tasks, done, fresh)) && done.length < 20;) { const [ok, sure] = say(t); done.push({ ...t, ok, sure }); } return done; };
+
+test('a lesson is skipped only after two right and sure answers', () => {
+  const expert = play(() => [true, true]);
+  assert.equal(expert.length, 8);
+  assert.deepEqual(r.knownLessons(expert), ['a', 'b', 'c', 'd']);
+  const lucky = play(() => [true, false]); // right every time, but guessing
+  assert.equal(lucky.length, 4);
+  assert.deepEqual(r.knownLessons(lucky), []);
+  assert.deepEqual(r.knownLessons(play(t => [t.id !== 'b2', true])), ['a', 'c', 'd']);
 });
 
-test('one missed task keeps a lesson on the list', () => {
-  const a = (lesson, level, ok) => ({ lesson, level, ok });
-  assert.deepEqual(r.knownLessons([a('x', 2, true), a('x', 3, false), a('y', 3, true), a('z', 1, true)]), ['y']);
+test('a starting check stops early for a beginner, and skips what is new', () => {
+  assert.equal(play(() => [false, false]).length, 3);
+  assert.equal(r.rank(play(() => [false, false]), 4), 'start');
+  assert.ok(!play(() => [true, true], ['b']).some(t => t.lesson === 'b'));
+  assert.equal(play(() => [true, true], ['a', 'b', 'c', 'd']).length, 0);
+});
+
+test('certainty counts only where the app asked for it', () => {
+  const s = r.emptyState();
+  s.answers = [{ q: 'check/x', ok: true, sure: true }, { q: 'lesson/y', ok: false, sure: true }];
+  assert.deepEqual(r.calibration(s, q => q.startsWith('lesson')).sure, { n: 1, right: 0 });
 });
 
 test('cards of removed lessons stay out of the review', () => {

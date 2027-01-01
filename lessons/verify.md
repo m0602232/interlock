@@ -2,7 +2,7 @@
 id: verify
 title: Check what the AI did
 short: Checking
-minutes: 9
+minutes: 10
 example: tempwatch
 scene: "When the sensor cable came loose, tempwatch said OK although the temperature was missing. You asked an AI agent to make it print NO READING instead. The agent says it's done. Your job is to find out whether that's true."
 can: find the faults in a change that looks finished
@@ -34,21 +34,21 @@ questions:
     scene: "The agent repaired the missing reading and added a test for it. The test passes. You still have the old code, from before the repair."
     ask: "How do you find out whether the test really checks the repair?"
     options:
-      - "Run it against the old code, where it should fail"
+      - "Run it against the old code"
       - "Run it several times, to see that it always passes"
       - "Have a second AI read the test and confirm it"
     answer: 1
-    why: A test that passes with and without the fix says nothing about the fix. Seeing it fail once is the cheapest proof there is.
+    why: "There it should fail. A test that passes with and without the repair says nothing about it. Seeing it fail once is the cheapest proof there is. The first PC mission shows the commands."
     card: red-first
   - id: invented
-    scene: "The agent writes csv.DictReader(file, skip_blank=True) and says that skip_blank is a standard option. You have never seen it."
+    scene: "The agent writes csv.DictReader(file, comment=\"#\") and says that comment is a standard option. You have never seen it."
     ask: "What settles it?"
     options:
-      - Running that line, or reading Python's own documentation
-      - Asking the agent whether it is sure about the option
-      - Asking a second AI, and trusting it if they both agree
+      - "Running that line"
+      - "Asking the agent whether it is sure"
+      - "Asking a second AI, and trusting it if they both agree"
     answer: 1
-    why: There is no such option, and Python stops with "unexpected keyword argument". Two AIs can share the same mistake. The program itself can't be talked into anything.
+    why: "There is no such option, and Python stops with \"unexpected keyword argument\". A well-known library for tables does have it, so the mistake sounds right. Two AIs can share it. Python's own documentation would also settle it."
     card: invented
   - id: side-change
     kind: line
@@ -115,11 +115,13 @@ You do the same with a part from a new supplier. Is it the part I ordered? Does 
 
 A **test** is a small piece of code. It runs part of the program with a known input and compares the result with the right answer. If they match, the test passes.
 
+You have both versions, because Git keeps the old code as well as the new.
+
 [[ask:red-first]]
 
 ## Things that don't exist
 
-Next, you want tempwatch to skip blank lines in its file. Python has a ready-made reader for such files, called `csv.DictReader`. In the brackets you give it the file, and options if you need them.
+Next, you want tempwatch to skip lines that begin with #, because you write notes there. Python has a ready-made reader for such files, called `csv.DictReader`. In the brackets you give it the file, and options if you need them.
 
 [[ask:invented]]
 

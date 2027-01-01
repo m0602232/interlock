@@ -2,7 +2,7 @@
 id: brief
 title: Give an AI agent a job
 short: Briefing AI
-minutes: 8
+minutes: 11
 example: tempwatch
 scene: "The sensor cable has come loose, so a temperature is missing from the file. tempwatch still says OK, and nobody notices. You want an AI agent to fix this. An agent is an AI that can open files, change them and run commands."
 can: brief an AI agent so that you both know when it is done
@@ -14,7 +14,7 @@ questions:
   - id: least-chance
     ask: "tempwatch prints OK although a temperature is missing. Which request to the agent leaves the least to chance?"
     options:
-      - "A missing temperature must print NO READING. Show me the cause before you change it"
+      - "A missing temperature must print NO READING"
       - "Fix the bug where tempwatch prints OK although the sensor cable is loose"
       - "Make tempwatch robust, so that no sensor problem can confuse it again"
     answer: 1
@@ -40,9 +40,9 @@ questions:
     scene: "You have worked with an agent for two hours. It suggests an approach that you rejected earlier. You remind it, and soon it suggests the same again."
     ask: "What helps most?"
     options:
-      - Start a new session with a short list of what has been decided
-      - Repeat the decision firmly, and continue in the same session
-      - Switch to a stronger model, and continue in the same session
+      - "A new session, with a short list of decisions"
+      - "The same reminder again, but in stronger words"
+      - "A stronger AI model, in the same conversation"
     answer: 1
     why: An agent works from the text in front of it. In a long session the decision is buried under everything else. A clean start with the decisions on top works better than repeating yourself.
     card: fresh-start
@@ -50,11 +50,11 @@ questions:
     scene: "You asked an agent to read a sensor through the USB port. It wants to install a package called pyserial-toolkit, which you have never heard of."
     ask: "What do you do?"
     options:
-      - Find out whether it exists, who makes it and why it's needed
-      - Allow it, since it is only used inside this project
-      - Allow it, but remove it later if something goes wrong
+      - "Look it up before you decide"
+      - "Allow it, since it is only used inside this project"
+      - "Allow it, and remove it later if something goes wrong"
     answer: 1
-    why: AI tools sometimes invent package names, and attackers register such names. A package can run code on your computer while it's being installed, so "later" may be too late.
+    why: "Find out whether it exists, who makes it and why it's needed. AI tools sometimes invent package names, and attackers register such names. A package can run code on your computer while it's being installed, so \"later\" may be too late."
     card: package
   - id: own-words
     kind: explain
@@ -122,7 +122,7 @@ These five lines come from one brief about tempwatch. `settings.toml` is the fil
 
 ## What the agent can see
 
-An agent has no memory of last week. It sees your request, the files it opens, and the conversation so far. That is its **context**.
+Don't count on an agent remembering last week. Some keep notes, but you rarely see what is in them. It works from your request, the files it opens, and the conversation so far. That is its **context**.
 
 Put lasting rules in a file named `AGENTS.md` in the project. Many agents read it at the start of every session. Some use another name, such as `CLAUDE.md`.
 
@@ -130,7 +130,7 @@ Put lasting rules in a file named `AGENTS.md` in the project. Many agents read i
 
 ## What the agent may do
 
-Agents usually ask before they run commands or install things. That question is your steering wheel, so read it.
+An agent can change files, run commands and install things. Some ask you each time, and some do most of it without asking. Find that setting before you start, and choose "ask me" while you are learning. Each question is your steering wheel, so read it.
 
 A **package** is ready-made code from other people that is downloaded to your computer.
 
@@ -142,7 +142,7 @@ Text from web pages, messages on GitHub and downloaded files can contain hidden 
 
 ## Say it yourself
 
-Now write a brief yourself. This is what you know:
+Some weeks later, the missing reading has been repaired. Now you have a new wish, and this time you write the brief. This is what you know:
 
 - The program is `tempwatch.py`. It reads times and temperatures from a file such as `sample.csv`.
 - It prints OK, TOO HOT, or NO READING when a temperature is missing.

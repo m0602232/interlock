@@ -2,7 +2,7 @@
 id: terminal
 title: Find your way in a terminal
 short: Terminal
-minutes: 6
+minutes: 8
 can: move around a Linux system and read its error messages
 yours:
   machine: Your machine's settings are text files. Five commands are enough to find and read them.

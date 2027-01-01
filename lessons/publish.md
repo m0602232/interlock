@@ -2,7 +2,7 @@
 id: publish
 title: Share it so others can use it
 short: Publishing
-minutes: 7
+minutes: 11
 example: tempwatch
 scene: "Imagine that you wrote tempwatch. It works in your workshop, and you want to put it on GitHub so that others can use it."
 can: publish a project with a licence, a version and no secrets
@@ -15,9 +15,9 @@ questions:
     scene: "You find just the code you need in someone's public repository. It has no licence."
     ask: "May you build it into tempwatch and publish that?"
     options:
-      - No, not without permission from the author
-      - Yes, if I name the author and link to the original
-      - Yes, since the author chose to make it public
+      - "No, not without permission"
+      - "Yes, if I name the author and link to the original"
+      - "Yes, since the author chose to make it public"
     answer: 1
     why: Being able to read something doesn't give you the right to reuse it. Without a licence the author keeps all rights. Open an issue and ask for one. Many have just forgotten.
     card: no-licence
@@ -45,9 +45,9 @@ questions:
     scene: "You also have a public repository for your home automation. In a commit, a saved step from last month, you find the token that lets programs control your home."
     ask: "What do you do first?"
     options:
-      - Cancel that token, and create a new one
-      - Delete the line, and commit the change
-      - Make the repository private
+      - "Cancel that token"
+      - "Delete the line, and commit the change"
+      - "Make the repository private"
     answer: 1
     why: Programs search GitHub for secrets all the time, so assume that someone has it. Cancelling makes the copy worthless. Cleaning up can wait a few minutes.
     wrong:
@@ -81,7 +81,7 @@ sources:
   - https://semver.org/
   - https://docs.github.com/en/code-security/secret-scanning
 ---
-## Public is not the same as free to use
+## May I use this?
 
 Before you publish tempwatch, you look at what others have shared. A public **repository** on GitHub is a project that anyone can open and read. A **licence** is a text in which the author says what others may do with it.
 
@@ -126,6 +126,10 @@ The last number says "safe to update". The middle one says "there is something n
 A **token** is a long password for programs. Passwords and tokens belong in a file of their own that is never published. Write that file's name in `.gitignore`, the list of files that Git must leave alone. Publish an example file with made-up values instead.
 
 [[ask:leaked]]
+
+:::deeper
+Git remembers old versions, so the secret stays in the history after you delete the line. There are tools that rewrite the whole history, such as `git filter-repo`, but they are awkward, and copies may exist elsewhere. So cancel first. Then decide whether cleaning is still worth it.
+:::
 
 ## Where people will find it
 

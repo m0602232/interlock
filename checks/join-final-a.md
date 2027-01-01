@@ -5,6 +5,7 @@ title: Check yourself, part 1
 minutes: 8
 questions:
   - id: last-value
+    lesson: reading
     scene: "A display shows the temperature in a workshop. Readings arrive as text, such as \"23.5\". When the sensor fails, the text is \"ERR\". The display should get through a short failure with the last good reading. After an hour at about 24 degrees, the sensor breaks for good."
     ask: "What happens?"
     code: |
@@ -19,6 +20,7 @@ questions:
     answer: 1
     why: The plan B is to do nothing, so the old value stays. It looks alive, and that is the danger. It should also show how old the value is.
   - id: pump-diff
+    lesson: verify
     kind: line
     scene: "These settings belong to a program that runs a coolant pump in short bursts. You asked an agent to make the pause 30 minutes instead of 10. This is its change."
     ask: "Tap the line you would question."
@@ -33,20 +35,32 @@ questions:
     answer: [5, 6]
     why: The pause is what you asked for. The dry-run protection was switched off beside it, and nobody asked for that.
   - id: best-brief
+    lesson: brief
     scene: "A program runs a pump that takes water from a tank. You want an AI agent to make it safer."
     ask: "Which request could the agent finish, and prove that it's finished?"
-    options: ["Stop the pump within a second when the tank is empty, and add a test", "Make sure that the pump can never be damaged by running dry", "Go through the pump code and fix everything that looks risky"]
+    options:
+      - "Stop the pump when the tank is empty"
+      - "Make sure that the pump can never be damaged by running dry"
+      - "Go through the pump code and fix everything that looks risky"
     answer: 1
-    why: It names one case, one result and a proof. The others have no point at which they are done.
+    why: "It names one case and one result, so anyone can test it. The others have no point at which they are done."
   - id: same-branch
+    lesson: github
     scene: "In someone else's project, your pull request for a new alarm is waiting for review. Now you find a typo in the manual. It has nothing to do with the alarm."
     ask: "What is the best way to fix it?"
-    options: ["A new branch from main, and a second pull request", "One more commit on the branch that is waiting", "Wait until the first one has been merged"]
+    options:
+      - "With a second pull request"
+      - "With one more commit on the branch that is waiting"
+      - "With a comment in the first one, so that they fix it themselves"
     answer: 1
-    why: Separate branches keep separate matters apart. A commit on the waiting branch would become part of that review.
+    why: "Separate branches keep separate matters apart. A commit on the waiting branch would become part of that review."
   - id: two-agree
+    lesson: verify
     ask: Two AI tools agree that a sensor library has a method called read_all. What do you do?
-    options: ["Look in the library's documentation or source", "Use it, since two independent answers agree", "Ask a third one, and go with the majority"]
+    options:
+      - "Look for it in the library itself"
+      - "Use it, since two independent answers agree"
+      - "Ask a third one, and go with the majority"
     answer: 1
     why: They learned from similar texts and can share a mistake. The library itself has the answer.
 ---

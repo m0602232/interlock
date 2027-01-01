@@ -14,7 +14,7 @@
         "lessons/verify.md",
         "lessons/publish.md"
       ],
-      "missions": ["missions/first-fix.md", "missions/first-pr.md"],
+      "missions": ["missions/look-around.md", "missions/first-fix.md", "missions/first-pr.md"],
       "final": ["checks/join-final-a.md", "checks/join-final-b.md"]
     },
     {

@@ -19,7 +19,7 @@ questions:
       - Nothing, until you make a release by hand
       - Everyone who has the app gets a message
     answer: 1
-    why: The file .github/workflows/check-and-publish.yml says so. Open the Actions tab and watch it run.
+    why: "The file .github/workflows/check-and-publish.yml says so. Open the Actions tab and watch it run. In a fork, the last part fails unless you have switched on GitHub Pages there. That does no harm."
 sources:
   - https://docs.github.com/en/pull-requests
 ---
@@ -27,7 +27,7 @@ sources:
 
 Finish the mission "Repair a real bug with an AI" first. Your repair is saved on your PC, on the branch `fix-missing-reading`. Now you ask for it to be added to `main`, the official version. That request is called a **pull request**.
 
-The repository is your own, so you can't bother anyone. In a stranger's project you would start from a **fork**, your own copy on GitHub. The rest is the same.
+You do this inside your own copy on GitHub, so you can't bother anyone. In a stranger's project the steps are the same, and then the last one is theirs.
 
 **How far this has been tested:** the commands that run only on your PC were run on Linux. Sending the branch and the steps on GitHub's pages have **not** been tested, so a button may have another name.
 
@@ -55,7 +55,11 @@ The first time, a browser window may open and ask you to sign in to GitHub. At t
 
 ## Open the pull request
 
-Open `github.com/m0602232/interlock` in your browser and sign in. Choose **Compare & pull request**. If you don't see it, open the **Pull requests** tab and choose **New pull request**. Then set **base** to `main` and **compare** to `fix-missing-reading`.
+Open your own copy on GitHub in your browser and sign in. The address is `github.com/YOUR-NAME/interlock`.
+
+**If your copy is a fork:** open its **Actions** tab once and allow the workflows, or the checks won't run. Choose **Compare & pull request**. If you don't see it, open the **Pull requests** tab and choose **New pull request**. Then set **base** to `main` and **compare** to `fix-missing-reading`.
+
+In a fork, GitHub first suggests sending it to the original project. Change the **base repository** to your own copy.
 
 Write the description yourself, in three short parts:
 

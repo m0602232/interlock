@@ -2,7 +2,7 @@
 id: hal
 title: May the spindle start?
 short: HAL
-minutes: 8
+minutes: 9
 can: trace a signal through HAL and catch an unsafe change
 yours:
   machine: A door, a coolant level or an air pressure switch can all guard your spindle in this same way.

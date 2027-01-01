@@ -22,9 +22,11 @@ sources:
 ---
 ## What you will do
 
-tempwatch is a real program in your GitHub repository `m0602232/interlock`, beside the app you are reading now. Its fault is real too.
+tempwatch is a real program in this app's public repository on GitHub, `m0602232/interlock`. Its fault is real too.
 
-You need a Windows, Mac or Linux PC, and an AI coding agent that can work in a folder, such as Claude Code. No machine, no LinuxCNC.
+You need a Windows, Mac or Linux PC, a free GitHub account, and an AI coding agent. That is an AI that can open and change files in a folder. A chat app on the phone can't do that. No machine, no LinuxCNC.
+
+You can do this in parts. After "Get the project" is a good place to stop.
 
 **How far this has been tested:** the program, its tests and the Git steps were run on Linux. The steps on Windows have **not** been tested. If something goes wrong, keep the exact message.
 
@@ -32,7 +34,9 @@ You need a Windows, Mac or Linux PC, and an AI coding agent that can work in a f
 
 Open this page on the PC too, so that you can copy the commands: `m0602232.github.io/interlock`
 
-On Windows, open the Start menu, type **Terminal** and open it. Paste one command at a time and press Enter. Git keeps the versions of a project, and Python runs the program. If Windows asks for permission, agree.
+On Windows, open the Start menu, type **Terminal** and open it. Paste one command at a time and press Enter. Git keeps the versions of a project, and Python runs the program. 
+
+`winget` is Microsoft's own installer. These two commands install Git, from the Git project, and Python, from the Python Software Foundation. Windows may ask for permission for these two, and that is expected.
 
 ```powershell
 winget install --id Git.Git -e
@@ -54,14 +58,29 @@ python --version
 
 You need Python 3.11 or newer. If `python` isn't found or opens the Microsoft Store, try `py --version`. If that works, type `py` instead of `python` from here on. On Mac and Linux it may be `python3`.
 
-If you have no AI agent yet, install it now. Follow the instructions on its own website.
+## Get an AI agent
+
+Skip this if you already use one. This mission uses **Claude Code** as the example. The Interlock app was written with it. Others, such as OpenAI's Codex or Google's Gemini CLI, do the same job.
+
+- **Cost:** Claude Code isn't part of Claude's free plan. You need a paid plan or a paid account for its maker's service. Look at the price before you install anything.
+- **What leaves your PC:** the agent sends your requests, and the files it reads, to the company that runs the AI. Here everything is public anyway. Think about it before you use it on private files.
+
+The instructions are on [Claude Code's own page](https://code.claude.com/docs/en/setup). On Windows, this is one of the ways:
+
+```powershell
+winget install Anthropic.ClaudeCode
+```
+
+Close Terminal and open it again.
 
 ## Get the project
 
-The first command copies the project into a new folder named `interlock`. The second one goes into the practice folder.
+You need a copy on GitHub that you are allowed to change. If `m0602232` is your own account, you have it already. Everyone else makes a **fork**: sign in to GitHub, open [the repository](https://github.com/m0602232/interlock), and press **Fork**.
+
+The first command copies the project to your PC, into a new folder named `interlock`. Put your own account name in place of `YOUR-NAME`. The second command goes into the practice folder.
 
 ```bash
-git clone https://github.com/m0602232/interlock
+git clone https://github.com/YOUR-NAME/interlock
 ```
 
 ```bash
@@ -100,7 +119,9 @@ It should answer "Switched to a new branch". Now you can't spoil anything. The v
 
 ## Brief the agent
 
-Start your agent in the `tempwatch` folder. With Claude Code, type `claude` in the same Terminal window and press Enter. With another agent, use its command to open a folder.
+Start your agent in the `tempwatch` folder. With Claude Code, type `claude` in the same Terminal window and press Enter. The first time, it asks you to sign in.
+
+Many agents now do most things without asking. While you are learning, choose the mode that asks first. In Claude Code, press **Shift+Tab** until it says that it asks before edits, or that it is in manual mode.
 
 Write your own brief first. tempwatch should print NO READING when a temperature is missing. Then compare it with this one and use the better of the two:
 
@@ -112,7 +133,7 @@ Done means: the old tests pass, and a new test in test_tempwatch.py fails on the
 First step: show me the cause and your plan. Wait for my answer before you edit.
 ```
 
-Does its plan match what you saw? If not, say so before it edits. If it does, tell it to go ahead. It may ask before it changes a file or runs a command. Read each question before you agree.
+Does its plan match what you saw? If not, say so before it edits. If it does, tell it to go ahead. Read each question it asks before you agree.
 
 ## Check its work
 

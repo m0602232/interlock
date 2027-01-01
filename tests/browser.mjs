@@ -26,37 +26,57 @@ const read = async p => parseLesson(await readFile(p, 'utf8'));
 const right = (q, k) => [q.answer].flat().includes(k);
 const checkFile = {};
 for (const p of index.phases) for (const f of [p.start, ...p.final]) { const c = await read(f); checkFile[c.id] = c; }
-// Answers a check. choose(q, n) gives the option or line to press, 0 for "Not sure".
-async function takeCheck(id, choose) {
-  await page.goto(`${url}#home`); await page.goto(`${url}#check-${id}`); await page.click('.next');
-  const c = checkFile[id], levels = [];
-  for (let n = 0; n < (c.adaptive ? 4 : c.questions.length); n++) {
-    assert.match(await page.textContent('h1'), new RegExp(`^Task ${n + 1} of`));
+// Answers a check. before: which answer to the first question. choose(q) gives the option or line, 0 for "Not sure".
+async function takeCheck(id, choose, { before = 2, sure = true } = {}) {
+  await page.goto(`${url}#home`); await page.goto(`${url}#check-${id}`);
+  const c = checkFile[id], seen = [];
+  await snap(`${id}-intro`);
+  await page.click(c.before ? `[data-b="${before}"]` : '.next');
+  while (/^Task/.test(await page.textContent('h1'))) {
     const shown = ((await page.locator('.situation').allTextContents()).join('') + await page.textContent('.ask h3')).replace(/\W/g, ''), q = c.questions.find(x => ((x.scene ?? '') + x.ask).replace(/\W/g, '') === shown);
-    assert.ok(q, `question not recognised: ${shown}`); levels.push(q.level);
+    assert.ok(q, `question not recognised: ${shown}`); assert.ok(!seen.includes(q.id)); seen.push(q.id);
     await snap(`${id}-${q.id}`);
-    await page.click(`[data-k="${choose(q, n)}"]`);
+    const k = choose(q);
+    await page.click(`[data-k="${k}"]`);
+    if (c.adaptive && k) await page.click(`[data-s="${sure ? 1 : 0}"]`);
   }
-  return levels;
+  return seen;
 }
 const correct = q => [q.answer].flat()[0];
+const wrongOne = q => (correct(q) === 1 ? 2 : 1);
+const lit = () => page.locator('.part.on').count();
+const toHome = async () => { await page.goto(`${url}#home`); await page.waitForSelector('.wiring'); };
 
 try {
   await page.goto(url); await page.waitForSelector('.wiring'); await snap('home-first');
-  // Somebody new, somebody halfway, somebody experienced
-  assert.deepEqual(await takeCheck('join-start', () => 0), [2, 1, 1, 1]);
-  assert.match(await page.textContent('h1'), /from the beginning/); await snap('start-new');
+  // A beginner is let off after three tasks, and gets the simpler text
+  assert.equal((await takeCheck('join-start', () => 0, { before: 0 })).length, 3);
+  assert.match(await page.textContent('h1'), /lesson one/); await snap('start-new');
   await page.goto(`${url}#lesson-github`); await page.click('.next'); assert.ok(await page.locator('details.more:not(.again)').first().evaluate(d => d.open), 'simpler text should be open'); await page.click('button.back');
-  assert.deepEqual(await takeCheck('join-start', (q, n) => (n === 1 ? 0 : correct(q))), [2, 3, 2, 3]);
-  assert.match(await page.textContent('h1'), /part of the way/); await snap('start-middle');
-  assert.deepEqual(await takeCheck('join-start', correct), [2, 3, 3, 3]);
-  assert.match(await page.textContent('h1'), /skip this phase/); await snap('start-ahead');
+  // Somebody who guesses right every time skips nothing
+  assert.equal((await takeCheck('join-start', correct, { sure: false })).length, 6);
+  assert.match(await page.textContent('h1'), /lesson one/); await toHome(); assert.equal(await lit(), 0);
+  // Somebody good at logic who has never used GitHub still gets the GitHub lesson
+  const noGit = await takeCheck('join-start', correct, { before: 1 });
+  assert.ok(!noGit.includes('split')); assert.match(await page.textContent('h1'), /1 lesson$/); await snap('start-nogit');
+  await toHome(); assert.equal(await lit(), 5); assert.match(await page.textContent('.go'), /How a change gets accepted/);
+  // An experienced person has to solve two tasks on every lesson
+  assert.equal((await takeCheck('join-start', correct)).length, 12); assert.match(await page.textContent('h1'), /0 lessons/); await snap('start-ahead');
   await page.click('.next'); await page.click('[data-goal=machine]'); await snap('me');
-  await takeCheck('join-start', () => 0);
-  // The other phase has its own starting point, and passing it leaves the first phase alone
-  await takeCheck('linuxcnc-start', correct); await page.goto(`${url}#home`); await page.waitForSelector('.wiring'); await snap('home-linuxcnc');
-  assert.equal(await page.locator('.part.on').count(), 4);
-  await page.click('a[href="#phase-join"]'); await page.waitForFunction(() => document.querySelectorAll('.part').length === 6); assert.equal(await page.locator('.part.on').count(), 0);
+  // A skipped lesson comes back when its task goes wrong later
+  await takeCheck('join-final-a', q => (q.id === 'same-branch' ? wrongOne(q) : correct(q)));
+  assert.equal(await page.textContent('h1'), '4 of 5'); assert.match(await page.textContent('.body'), /Worth reading again: "How a change/); await snap('final-again');
+  await toHome(); assert.equal(await lit(), 5);
+  await page.evaluate(() => { const s = JSON.parse(localStorage['interlock-progress']); delete s.checks['join-final-a']; localStorage['interlock-progress'] = JSON.stringify(s); }); await page.reload();
+  // LinuxCNC can't be skipped by logic alone
+  assert.equal((await takeCheck('linuxcnc-start', correct, { before: 0 })).length, 0); assert.match(await page.textContent('.body'), /new to you/);
+  assert.equal((await takeCheck('linuxcnc-start', correct)).length, 8);
+  await toHome(); await snap('home-linuxcnc'); assert.equal(await lit(), 4);
+  await page.click('a[href="#phase-join"]'); await page.waitForFunction(() => document.querySelectorAll('.part').length === 6);
+  await takeCheck('join-start', () => 0, { before: 0 }); await toHome(); assert.equal(await lit(), 0);
+
+  // "I don't know" shows the answer, and not writing anything is not counted as knowing it
+  await page.goto(`${url}#lesson-verify`); await page.waitForSelector('.ask'); await page.click('.ask .unsure'); assert.match(await page.textContent('.why'), /This is how it works/); await snap('dont-know');
 
   for (const ph of index.phases) for (const p of [...ph.lessons, ...ph.missions]) {
     const l = await read(p), kind = p.startsWith('missions') ? 'mission' : 'lesson';
@@ -74,7 +94,12 @@ try {
       await snap(`${l.id}-${i + 1}`);
       await page.click('.next');
     }
-    assert.match(await page.textContent('h1'), /^You can now/);
+    if (kind === 'mission') {
+      assert.match(await page.textContent('h1'), /did you do it/i); await snap('did-you');
+      await page.click('.only'); await page.waitForSelector('.wiring'); assert.equal(await page.evaluate(id => JSON.parse(localStorage['interlock-progress']).lessons[id]?.done, l.id), undefined);
+      await page.goto(`${url}#mission-${l.id}`); await page.waitForSelector('.lesson'); for (let i = 0; i < l.screens.length; i++) await page.click('.next');
+      await page.click('.did'); assert.equal(await page.textContent('h1'), 'You did it');
+    } else assert.equal(await page.textContent('h1'), 'Lesson done');
   }
 
   // The circuit follows real LinuxCNC results
@@ -108,7 +133,7 @@ try {
 
   // Progress from the first version, with lessons that no longer exist
   await page.evaluate(() => { localStorage['interlock-progress'] = JSON.stringify({ v: 1, lessons: { git: { done: 5, at: 5 }, hal: { done: 5, at: 5 } }, cards: { 'git/secrets': { box: 0, due: '2020-01-01', at: 1 }, 'hal/addf': { box: 0, due: '2020-01-01', at: 1 } }, answers: [{ q: 'start/process', ok: true, sure: true, at: 1 }], days: { '2020-01-01': true }, checks: { start: { score: 6, of: 6, at: 1, known: ['git'] } }, prefs: { goal: 'machine', own: '', weekly: 3, moment: '', at: 1 }, backup: 0 }); });
-  await page.reload(); await page.waitForSelector('.wiring'); assert.match(await page.textContent('.go'), /starting point/); 
+  await page.reload(); await page.waitForSelector('.wiring'); assert.match(await page.textContent('.go'), /starting point/);
   await page.goto(`${url}#review`); await page.waitForSelector('.front'); assert.match(await page.textContent('.field p'), /last one/); await page.click('.reveal'); await page.click('[data-g=good]'); assert.match(await page.textContent('h1'), /Done for today/);
 
   // Offline

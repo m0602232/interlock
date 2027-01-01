@@ -2,7 +2,7 @@
 id: config
 title: Same program, different machine
 short: Settings
-minutes: 6
+minutes: 7
 can: tell which file describes the machine, the wiring and the job
 yours:
   machine: Your machine is described by an INI file and one or more HAL files. These are what you will edit most.

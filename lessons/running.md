@@ -2,7 +2,7 @@
 id: running
 title: What is actually running?
 short: Programs
-minutes: 5
+minutes: 6
 can: explain which programs work together when a machine runs
 yours:
   machine: On your machine, this tells you whether a fault is in the window, the logic or the wiring.
