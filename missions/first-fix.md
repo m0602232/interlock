@@ -30,7 +30,7 @@ No GitHub account yet? Make one at `github.com/signup`, and confirm your e-mail 
 
 You can do this in parts. After "Get the project" is a good place to stop.
 
-**How far this has been tested:** the program, its tests and the Git steps were run on Linux. The steps on Windows have **not** been tested. If something goes wrong, keep the exact message.
+**How far this has been tested:** GitHub runs the commands of this mission on a Windows computer each time the mission changes, from installing the tools to proving the repair. Signing in, the text editor and the agent's own work aren't part of that. If something goes wrong, keep the exact message.
 
 ## Get the tools
 
