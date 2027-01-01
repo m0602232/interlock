@@ -4,7 +4,7 @@ title: Have the AI prove its work
 short: Checking
 minutes: 11
 example: tempwatch
-scene: "When the sensor cable came loose, tempwatch said OK although the temperature was missing. You asked an AI agent to make it print NO READING instead. The agent says it's done. You are not a programmer. How do you decide whether to accept it?"
+scene: "When the sensor cable came loose, tempwatch said OK although the temperature was missing. You asked an AI agent to make it print NO READING instead. The agent says it's done. You haven't read its code. How do you decide whether to accept it?"
 can: have an AI prove its work, and check the part that only you can see
 yours:
   machine: For anything that moves, you are the last test. Simulate it, then run it without motor power, then slowly.
@@ -18,11 +18,11 @@ questions:
     code: |
       Whether the old tests still pass
       Whether a temperature of 0 still gives OK
-      Whether 45 degrees is the right limit for your cabinet
+      Whether 45 degrees is a good limit
       Whether the new test fails on the old code
       Whether it changed anything that you didn't ask for
     answer: 3
-    why: "The right limit depends on the parts in your cabinet, and that isn't written in any file. The agent can help you to read their data sheets, but you must say which parts they are."
+    why: "A good limit depends on the parts in your cabinet, and that isn't written in any file. The agent can help you to read their data sheets, but you must say which parts they are."
     card: only-you
   - id: red-first
     scene: "The agent repaired the missing reading and added a test for it. It reports: \"The new test fails on the old code, and passes on the new code.\""
@@ -32,7 +32,7 @@ questions:
       - "The repair has broken something that worked before"
       - "The old code had more faults than the one you reported"
     answer: 1
-    why: "A test that passes with and without the repair would say nothing about it. Seeing it fail on the old code is the proof that it looks at the right thing."
+    why: "A test that passes with and without the repair would say nothing about it. Seeing it fail on the old code shows that it looks at the right thing. It should fail for the right reason, though. Here the message must say that it got OK instead of NO READING."
     card: red-first
   - id: settle
     scene: "A second agent has read the change. It says: \"If the settings file has no limit, tempwatch stops with an error.\" The first agent says that this can't happen. You can't tell from the code who is right."
@@ -80,7 +80,7 @@ cards:
     back: "Ask for an example that shows the fault, and look at what happens."
   - id: own-decision
     front: "An AI agent reports that everything works. What do you look for in its report, besides the tests?"
-    back: "The decisions it made for you, and what it couldn't test."
+    back: "The decisions it made for you, and what it couldn't test. Passing tests only show that the program does what the agent thought you wanted."
   - id: three-jobs
     front: "When an AI writes the code and tests it, what is left for you?"
     back: "Saying what you want, deciding, and trying it in the real world."
@@ -91,14 +91,14 @@ sources:
 ---
 ## Who finds more mistakes?
 
-Today's AI agents are good at finding faults in code. They read all of it, they don't get tired, and they can try a hundred cases while you try two. In a large study from 2026, the best AI reviewer found about 7 of 10 known bugs in real projects. It also missed some that people had found.
+Today's AI agents are good at finding faults in code. They read all of it, they don't get tired, and they can try a hundred cases while you try two. In [a study from 2026](https://arxiv.org/abs/2610.13668), the best AI reviewer found about 7 of 10 bugs that people had found in real projects. That is a lot, and it isn't all of them.
 
-So don't compete with the agent at reading code. Use it for that. Your part is what it can't know.
+So don't compete with the agent at reading code. Use it for that, and use a second one where a mistake would cost you something. Your part is what it can't know.
 
 [[ask:only-you]]
 
-:::deeper
-Passing tests isn't the same as being wanted. In another study from 2026, owners of well-known projects looked at AI changes that had passed the automatic tests. They would have refused about half of them. AI tools improve quickly, so such numbers get old. The difference between "it works" and "it's what we want" doesn't.
+:::deeper Is passing the tests enough?
+Passing tests isn't the same as being wanted. In [another study from 2026](https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/), owners of well-known projects looked at AI changes that had passed the automatic tests. They would have refused about half of them. They were strict with people too: of changes that had already been accepted, they would have refused about a third. AI tools improve quickly, so such numbers get old. The difference between "it works" and "it's what we want" doesn't.
 :::
 
 ## Ask for proof
@@ -120,7 +120,7 @@ Points 4 and 5 are the ones to read slowly.
 
 ## A second pair of eyes
 
-An agent that hasn't seen the first conversation makes a good reviewer, because it doesn't share the first one's assumptions. Open a new session, and send this:
+An agent that hasn't seen the first conversation makes a good reviewer, because it doesn't share the first one's assumptions. Reviewers also raise false alarms, so ask for an example of each fault. Open a new session, and send this:
 
 ```prompt
 Another agent made the latest change in this project. My request was: an empty temperature must print NO READING, and nothing else may change.
@@ -140,13 +140,16 @@ When agents disappoint people, it is often not because of a mistake in the code.
 It depends on what a mistake would cost:
 
 ```text
-only you use it    try it once
-others use it      proof, and a second
-                   agent as reviewer
-it moves, heats    all of that, then
-or switches        slow tests on the
-                   real thing, by you
+only you use it  try it once, on a
+                 copy of your files
+others use it    proof, and a second
+                 agent as reviewer
+it could hurt    all of that, then
+or burn          slow tests on the
+                 real thing, by you
 ```
+
+A copy matters even for a small private tool, because one that renames or sorts files can also spoil them. With a machine, keep the space clear, leave out the workpiece, and keep a hand on the emergency stop.
 
 :::simpler
 Think of a skilled electrician who has worked in your house. You don't check every joint. You ask for the measurements, you see that the right lamps are on the right switches, and you press the test button yourself.

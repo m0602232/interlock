@@ -5,12 +5,13 @@ adaptive: true
 title: "Your starting point: LinuxCNC"
 minutes: 4
 before:
-  ask: Have you used LinuxCNC, on a machine or as a simulator?
-  options:
-    - text: "No"
-      new: all
-    - text: Yes, but I haven't changed its files myself
-    - text: Yes, and I have edited INI or HAL files
+  - ask: Have you used LinuxCNC, on a machine or as a simulator?
+    options:
+      - text: "No"
+        new: all
+      - text: Yes, but I haven't changed its files myself
+        new: [config, hal]
+      - text: Yes, and I have edited INI or HAL files
 questions:
   - id: window
     level: 1

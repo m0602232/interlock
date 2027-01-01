@@ -74,12 +74,12 @@ You need Python 3.11 or newer. If `python` isn't found or opens the Microsoft St
 
 ## Get an AI agent
 
-Skip this if you already use one, or if you would rather use a free AI chat. This mission uses **Claude Code** as the example. The Interlock app was written with it. Others, such as OpenAI's Codex or Google's Gemini CLI, do the same job.
+Skip this if you already use one, or if you would rather use a free AI chat. This mission uses **Claude Code** as the example. The Interlock app was written with it. Others, such as OpenAI's Codex and GitHub Copilot, do the same job.
 
-- **Cost:** Claude Code isn't part of Claude's free plan. You need a paid plan or a paid account for its maker's service. Look at the price before you install anything.
+- **Cost:** GitHub Copilot has a free plan with a small allowance, and it works with the GitHub account you need here anyway. Claude Code isn't part of Claude's free plan, so it needs a paid plan or account. Prices change, so look before you install anything.
 - **What leaves your PC:** the agent sends your requests, and the files it reads, to the company that runs the AI. Here everything is public anyway. Think about it before you use it on private files.
 
-The instructions are on [Claude Code's own page](https://code.claude.com/docs/en/setup). On Windows, this is one of the ways:
+GitHub describes the plans and the ways to start on [its Copilot pages](https://docs.github.com/en/copilot/get-started/plans). For Claude Code, the instructions are on [its own page](https://code.claude.com/docs/en/setup). On Windows, this is one of the ways:
 
 ```powershell
 winget install Anthropic.ClaudeCode

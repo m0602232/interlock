@@ -82,7 +82,13 @@ sources:
 
 An AI agent finds a fault like this in seconds. You learn to read code for another reason: so that you can follow its explanation, ask good questions, and decide what should happen instead.
 
-Pick one value that matters and follow it. This is the heart of tempwatch, slightly shortened:
+Pick one value that matters and follow it. Below is the heart of tempwatch, slightly shortened. These are its parts:
+
+- `def to_number(text):` is a named job. `text` is what it gets, and `return` hands back the answer.
+- `float(text)` turns text into a number. That fails when the text is empty.
+- `try` and `except` are a plan A and a plan B. When plan A fails, plan B runs.
+- `for row in ...` repeats the lines below it for each row of the file.
+- `row["celsius"]` is the temperature in the current row.
 
 ```python
 def to_number(text):
@@ -101,7 +107,7 @@ for row in csv.DictReader(file):
     print(row["time"], check(value, 45))
 ```
 
-`float` turns text into a number. `csv.DictReader` hands over the file one row at a time. The line `for row in ...` gives each of them the name `row`, so `row["celsius"]` is the temperature in the current row. This is the file, with the time first and the temperature after the comma:
+This is the file, with the time first and the temperature after the comma:
 
 ```text
 time,celsius
@@ -111,7 +117,7 @@ time,celsius
 14:15,39.0
 ```
 
-Follow the reading from 14:10. If you don't know a word in the code, guess from its name.
+Follow the reading from 14:10. Look at the list again when you need it.
 
 [[ask:trace]]
 
@@ -155,14 +161,13 @@ Follow the value through two hot readings, 47 and then 48:
   function changes its copy to True
   answer: True, so a message goes out
 48 comes in
-  main program hands over   False
-  answer: True, so a second message
+  main program hands over   ?
 ```
 
-The main program still has its old False. Nobody told it about the change.
+What does the main program have at the question mark? It only hands the value over, and nothing in the function gives it back.
 :::
 
-:::deeper
+:::deeper Two habits for finding such faults
 Two habits find this kind of fault quickly. Print the value on both sides of a step and compare. Or ask an AI to make a table with one row per step and one column per value, and check the table against a real run.
 :::
 

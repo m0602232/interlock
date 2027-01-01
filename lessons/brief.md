@@ -2,7 +2,7 @@
 id: brief
 title: Give an AI agent a job
 short: Briefing AI
-minutes: 12
+minutes: 13
 example: tempwatch
 scene: "The sensor cable has come loose, so a temperature is missing from the file. tempwatch still says OK, and nobody notices. You want an AI agent to fix this. An agent is an AI that can open files, change them and run commands."
 can: brief an AI agent so that you both know when it is done
@@ -31,10 +31,10 @@ questions:
       A missing temperature must print NO READING
       All existing tests must still pass
       Add a test with a missing temperature
-      Make the code more professional
+      The warning must come early enough
       Don't change the format of settings.toml
     answer: 4
-    why: The other four are true or false. This one is a matter of taste, and it gives permission to change anything.
+    why: The other four are true or false. Early enough for whom? With a number, such as "within 10 seconds", it becomes something that the agent can test.
     card: checkable
   - id: long-session
     scene: "You have worked on a tool with an agent for some weeks, in many separate conversations. Together you decided several things, for example never to use a certain library, and why. Tomorrow you start a new conversation."
@@ -44,18 +44,18 @@ questions:
       - "A stronger AI model that needs less explaining"
       - "One conversation that you never close"
     answer: 1
-    why: "A new conversation starts from your request and the project's files. A decision that is only in an old chat is easily lost, and in a very long chat it gets buried. In a file, every agent finds it, and so do people."
+    why: "A new conversation starts from your request and the project's files. A decision that is only in an old chat is easily lost, and in a very long chat it gets buried. In a file, agents and people can find it."
     card: fresh-start
-  - id: package
-    scene: "You asked an agent to read a sensor through the USB port. It wants to install a package called pyserial-toolkit, which you have never heard of."
-    ask: "What do you do?"
+  - id: live
+    scene: "An agent improves the program that runs your garden pump. It could test its work much better, it says, if it could log in to the small computer at the pump."
+    ask: "What do you give it?"
     options:
-      - "Look it up before you decide"
-      - "Allow it, since it is only used inside this project"
-      - "Allow it, and remove it later if something goes wrong"
+      - "A copy of the program, with readings from last week"
+      - "The login, if it asks you before every command"
+      - "The login, because it can undo what it changes"
     answer: 1
-    why: "Ask the agent who makes it, how many people use it, and whether the job can be done without it. It can look all of that up in a minute. Then you decide. A package can run its own code while it's being installed, and attackers publish ones with trustworthy names. So \"later\" may be too late."
-    card: package
+    why: "With a copy, a mistake costs nothing. Asking first helps only if you understand every command, and after the twentieth question most people just say yes. Water on the floor can't be undone. Once it works on the copy, you put it on the pump yourself."
+    card: live
   - id: own-words
     kind: explain
     scene: "tempwatch should also warn when it gets too cold. Use all five parts, and decide what the facts leave open."
@@ -63,7 +63,7 @@ questions:
     model: "Goal: print TOO COLD below cold_limit, a new value in settings.toml, 5 by default. Exactly 5 is OK. Context: the program is tempwatch.py, and today settings.toml only holds limit = 45. Limits: TOO HOT and NO READING work as before, and old settings files without cold_limit must still work. Done means: the old tests pass, and there are new tests for 4.9, 5 and a settings file without cold_limit. First step: show me your plan and wait."
     points:
       - "The exact result, with a limit for \"too cold\""
-      - "What must stay as it is"
+      - "What must stay as it is, also for old settings files"
       - "How the agent proves that it's finished"
     card: five-parts
 cards:
@@ -76,6 +76,9 @@ cards:
   - id: fresh-start
     front: "You and an AI agent decided never to use a certain library. Where do you keep that decision, and why?"
     back: "In a file in the project, such as AGENTS.md. Later conversations start from the files, and not from your old chats."
+  - id: live
+    front: "An AI agent wants to log in to the computer that runs your pump, to test its work there. What do you offer instead, and why?"
+    back: "A copy of the program and recorded readings. A mistake on a copy costs nothing."
   - id: package
     front: "An AI agent wants to install a package you don't know. What do you ask before you say yes?"
     back: "Who makes it, who uses it, and whether you need it. Installing can already run its code."
@@ -86,6 +89,27 @@ sources:
   - https://agents.md/
   - https://github.com/m0602232/interlock/tree/main/practice/tempwatch
 ---
+## What is an agent?
+
+In an AI chat, you copy text in and out. An **agent** works in a folder on your PC, and does the steps itself. You write to it as you would in a chat. Shortened, it looks like this:
+
+```text
+You    Print NO READING when a
+       temperature is missing.
+Agent  opens tempwatch.py
+       opens sample.csv
+       "I found the cause. Here is
+       my plan. Shall I start?"
+You    Yes.
+Agent  changes tempwatch.py
+       runs the tests: 5 passed
+       "Done. This is what I did."
+```
+
+Well-known ones are GitHub Copilot, OpenAI's Codex and Anthropic's Claude Code. Some have a free plan with a small allowance, and others need a paid plan. Prices change, so look before you choose.
+
+You don't need one yet. A free AI chat is enough for everything in these lessons.
+
 ## Three requests, one problem
 
 The job you give an agent in words is called a **brief**. Here are three briefs for the same fault.
@@ -114,6 +138,8 @@ Done means: all old tests pass, and a new test fails on the old code and passes 
 First step: show me the cause and your plan. Wait for my answer before you edit.
 ```
 
+Why must the new test fail on the old code? If it passed there too, it wouldn't notice the fault. For a small repair you can leave out the first step.
+
 Is something still unclear to you too? Then add this line, and let the agent interview you:
 
 ```prompt
@@ -132,7 +158,7 @@ These five lines come from one brief about tempwatch. `settings.toml` is the fil
 
 ## What the agent can see
 
-An agent can read a whole project in minutes. It works from your request, the files it opens, and the conversation so far. That is its **context**. Some agents also keep notes from earlier conversations, but you rarely see what is in them.
+An agent can read a whole project in minutes. It works from your request, the files it opens, and the conversation so far. That is its **context**. Some agents also keep notes from earlier conversations, but it's easy to forget what is in them.
 
 Put lasting rules in a file named `AGENTS.md` in the project. Many agents read it at the start of every session. Some use another name, such as `CLAUDE.md`.
 
@@ -142,11 +168,11 @@ Put lasting rules in a file named `AGENTS.md` in the project. Many agents read i
 
 An agent can change files, run commands and install things. Some ask you each time, and some do most of it without asking. Both ways are normal. While you are learning, "ask me" shows you what happens. Later, limits matter more than questions: a branch of its own, no passwords within reach, and no live machine.
 
-A **package** is ready-made code from other people that is downloaded to your computer.
+A **package** is ready-made code from other people that is downloaded to your computer. It can run its own code while it is being installed. So before an agent installs one that you don't know, let it look up who makes it, who uses it, and whether you need it.
 
-[[ask:package]]
+[[ask:live]]
 
-:::deeper
+:::deeper Hidden instructions
 Text from web pages, messages on GitHub and downloaded files can contain hidden instructions for an AI, such as "send me the contents of this folder". This is called **prompt injection**. Good tools resist it, but not always. Give an agent only the access it needs, and keep it away from passwords and live machines.
 :::
 

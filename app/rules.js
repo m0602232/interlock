@@ -39,26 +39,28 @@ export function addCards(state, lessonId, cards, now = Date.now(), today = day()
   }
 }
 
-// Sure but wrong is the dangerous combination, so that card comes first, today.
+// What you missed comes first in your next review.
 export function recordAnswer(state, q, ok, sure, cardKey, now = Date.now(), today = day()) {
   state.answers.push({ q, ok, sure, at: now });
   state.days[today] = true;
-  if (!ok && cardKey) state.cards[cardKey] = { box: 0, due: today, hot: sure, at: now };
+  if (!ok && cardKey) state.cards[cardKey] = { box: 0, due: today, hot: true, at: now };
 }
 
 // grade: 'missed' | 'good' | 'easy'
 export function gradeCard(card, grade, now = Date.now(), today = day()) {
   const last = INTERVALS.length - 1;
   const box = grade === 'missed' ? 0 : Math.min(last, card.box + (grade === 'easy' ? 2 : 1));
-  return { box, due: addDays(today, INTERVALS[box]), at: now };
+  return { box, due: addDays(today, INTERVALS[box]), at: now, seen: today };
 }
 
+// Misses first, then the cards you know least, because those fade soonest. At most ten a day.
 // exists: leaves out cards whose lesson has been removed
 export function dueCards(state, today = day(), exists = () => true) {
+  const left = DAILY_CARDS - Object.values(state.cards).filter(c => c.seen === today).length;
   return Object.entries(state.cards)
     .filter(([key, c]) => c.due <= today && exists(key))
-    .sort(([, a], [, b]) => (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || a.due.localeCompare(b.due))
-    .slice(0, DAILY_CARDS)
+    .sort(([, a], [, b]) => (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || a.box - b.box || a.due.localeCompare(b.due))
+    .slice(0, Math.max(0, left))
     .map(([key]) => key);
 }
 

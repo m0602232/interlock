@@ -18,7 +18,7 @@ The part between the `---` lines holds the title, questions, cards and sources. 
 | `[[ask:id]]` | Shows that question |
 | `[[circuit:and]]` | Shows the circuit you can operate (`and`, `or` or `stopped`) |
 | `:::simpler` … `:::` | "Explain it more simply" |
-| `:::deeper` … `:::` | "Go deeper" |
+| `:::deeper` … `:::` | "Go deeper". Better: give it a name, such as `:::deeper Stuck in a merge conflict?` |
 
 Questions come in three kinds: options (the normal one), `kind: line`, where the reader taps a line of `code` (add `lang: words` if the lines are sentences), and `kind: explain`, where they write and compare.
 
@@ -39,7 +39,7 @@ Questions come in three kinds: options (the normal one), `kind: line`, where the
 
 ## Starting checks and final checks
 
-- A starting check has `before:`, a question about experience. `new:` lists the lessons that can't be skipped after that answer.
+- A starting check has `before:`, one or more questions about experience. Common sense solves many tasks, so these questions protect a lesson from being skipped by someone who has never done the thing. `new:` lists the lessons that can't be skipped after that answer.
 - In both kinds, people have read nothing before the task. The `scene` says what the program is for, what has happened and what each special word means. Don't count on them knowing tempwatch.
 - A task with code has `read:`, a list of what its parts mean, including every name that the code makes up. Explain the language there, but not the answer.
 - A starting check has two tasks for each lesson, `level: 1` and a harder `level: 2`. Only two right answers that the reader was sure about put a lesson aside.

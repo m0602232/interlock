@@ -52,7 +52,7 @@ for (const path of listed) {
       if (!q.why) say(`${at} has no "why"`);
     }
     if (check && !q.scene) say(`${at} needs a "scene". In a check people have read nothing before it, so say what the program is for and what has happened`);
-    if (check && q.code && !(q.read?.length)) say(`${at} shows code, so it needs "read", a list of what its parts mean`);
+    if (check && q.code && q.lang !== 'words' && !(q.read?.length)) say(`${at} shows code, so it needs "read", a list of what its parts mean`);
     if (/\bfor \w in\b/.test(q.code ?? '')) say(`${at}: give the loop variable a real name instead of one letter`);
     if (q.card && !l.cards.some(c => c.id === q.card)) say(`${at} points to the card "${q.card}", which doesn't exist`);
     if (l.adaptive && !(q.level >= 1 && q.level <= 2 && q.lesson)) say(`${at} needs a "level", 1 or 2, and a "lesson"`);
@@ -62,7 +62,8 @@ for (const path of listed) {
   if (l.adaptive) {
     const own = index.phases.find(p => p.start === path).lessons.map(p => parseLesson(readFileSync(p, 'utf8')).id);
     for (const id of own) for (const level of [1, 2]) if (l.questions.filter(q => q.lesson === id && q.level === level).length !== 1) say(`needs exactly one task of level ${level} for the lesson "${id}"`);
-    for (const o of l.before?.options ?? []) if (o.new && o.new !== 'all') for (const id of o.new) if (!own.includes(id)) say(`"before" names the lesson "${id}", which isn't in this phase`);
+    if (!Array.isArray(l.before)) say('needs "before", a list of questions about experience');
+    else for (const o of l.before.flatMap(b => b.options)) if (o.new && o.new !== 'all') for (const id of o.new) if (!own.includes(id)) say(`"before" names the lesson "${id}", which isn't in this phase`);
   } else if (check) for (const q of l.questions) if (!q.lesson) say(`question "${q.id}" needs a "lesson", so that the app can suggest it again`);
   if (lesson) for (const q of l.questions) if (q.kind === 'explain' && !(q.points?.length >= 2)) say(`question "${q.id}" needs "points", the 2 or 3 things a good answer contains`);
   for (const q of l.questions) if (q.options) { choices++; if (String(q.options[q.answer - 1]).length >= Math.max(...q.options.map(o => String(o).length))) longest++; }

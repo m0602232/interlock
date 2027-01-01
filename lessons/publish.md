@@ -22,14 +22,14 @@ questions:
     why: Being able to read something doesn't give you the right to reuse it. Without a licence the author keeps all rights. Open an issue and ask for one. Many have just forgotten.
     card: no-licence
   - id: gpl
-    scene: "You copy a function, a named piece of a program, from a GPL-3.0 project into tempwatch. You planned to publish tempwatch under MIT."
-    ask: "What is the clean solution?"
+    scene: "You build small boxes that warn when a cabinet gets too hot, and you sell one to a neighbour. The program inside is someone else's GPL program, and you have changed a few lines."
+    ask: "What can the neighbour ask you for?"
     options:
-      - "Publish tempwatch under GPL-3.0"
-      - "Keep MIT, and name the source in the README"
-      - "Keep MIT, and have an AI reword the function"
+      - "The code of the program, with your changes"
+      - "Only the code of the original, because your changes are yours"
+      - "Nothing, because the neighbour paid for a box and not for a program"
     answer: 1
-    why: The GPL lets you use the code if what you publish with it is also under the GPL. Credit doesn't change that, and a reworded copy is still based on the original. You can also write your own, or ask the author.
+    why: "You may sell GPL programs, also inside a device. But whoever gets the program also has a right to its code, with your changes, under the GPL. If you don't want that, write your own part from the beginning, or ask the author for other terms."
     card: gpl
   - id: version
     scene: "You rename the setting limit to hot_limit. After the update, tempwatch stops working for everyone until they edit their settings file."
@@ -69,8 +69,8 @@ cards:
     front: Public code without a licence. May you reuse it?
     back: No. Ask the author to add one.
   - id: gpl
-    front: What does the GPL ask of you, if you publish a program that contains GPL code?
-    back: To publish the whole program's source under the GPL too.
+    front: You pass on a program that contains GPL code, free or for money. What does the GPL ask of you?
+    back: That whoever gets it can also get the code of the whole program, under the GPL.
   - id: version
     front: In version 2.3.1, what do the three numbers usually tell you?
     back: Breaking changes, new features, fixes.
@@ -107,15 +107,15 @@ LinuxCNC, for example, is mostly under the GPL. This is a guide and not legal ad
 
 [[ask:gpl]]
 
-:::deeper
-Who owns what an AI writes is still unsettled in many countries. Some projects want you to say when you used AI, and some refuse such code. Look for an AI policy in the project's CONTRIBUTING file before you start. In your own README, one honest sentence is enough.
+:::deeper Must you say that an AI wrote it?
+Who owns what an AI writes is still unsettled in many countries. In someone else's project, follow its rules about AI. In your own README, one honest sentence is enough.
 :::
 
 ## Numbers that make a promise
 
 A **release** is a version you stand behind, with a number and a note of what changed.
 
-tempwatch is at version 1.4.2. Those are three separate numbers. For each release you decide which one goes up, and the numbers after it go back to 0.
+tempwatch is at version 1.4.2. Those are three separate numbers. For each release you decide which one goes up, and the numbers after it go back to 0. Many projects follow the same rule for this, called **semantic versioning**.
 
 Each user sets the temperature limit in their own file, `settings.toml`, with the line `limit = 45`.
 

@@ -27,18 +27,18 @@ const right = (q, k) => [q.answer].flat().includes(k);
 const checkFile = {};
 for (const p of index.phases) for (const f of [p.start, ...p.final]) { const c = await read(f); checkFile[c.id] = c; }
 // Answers a check. before: which answer to the first question. choose(q) gives the option or line, 0 for "Not sure".
-async function takeCheck(id, choose, { before = 2, sure = true } = {}) {
+async function takeCheck(id, choose, { before = [2, 1], sure = true } = {}) {
   await page.goto(`${url}#home`); await page.goto(`${url}#check-${id}`);
   const c = checkFile[id], seen = [];
   await snap(`${id}-intro`);
-  await page.click(c.before ? `[data-b="${before}"]` : '.next');
+  if (c.before) { for (const b of before) await page.click(`[data-b="${b}"]`); } else await page.click('.next');
   while (/^Task/.test(await page.textContent('h1'))) {
     const shown = ((await page.locator('.situation').allTextContents()).join('') + await page.textContent('.ask h3')).replace(/\W/g, ''), q = c.questions.find(x => ((x.scene ?? '') + x.ask).replace(/\W/g, '') === shown);
     assert.ok(q, `question not recognised: ${shown}`); assert.ok(!seen.includes(q.id)); seen.push(q.id);
     await snap(`${id}-${q.id}`);
     const k = choose(q);
     await page.click(`[data-k="${k}"]`);
-    if (c.adaptive && k) await page.click(`[data-s="${sure ? 1 : 0}"]`);
+    if (k) await page.click(`[data-s="${c.adaptive && sure ? 1 : 0}"]`);
   }
   return seen;
 }
@@ -50,16 +50,16 @@ const toHome = async () => { await page.goto(`${url}#home`); await page.waitForS
 try {
   await page.goto(url); await page.waitForSelector('.wiring'); await snap('home-first');
   // A beginner is let off after three tasks, and gets the simpler text
-  assert.equal((await takeCheck('join-start', () => 0, { before: 0 })).length, 3);
+  assert.equal((await takeCheck('join-start', () => 0, { before: [0, 0] })).length, 3);
   assert.match(await page.textContent('h1'), /lesson one/); await snap('start-new');
   await page.goto(`${url}#lesson-github`); await page.click('.next'); assert.ok(await page.locator('details.more:not(.again)').first().evaluate(d => d.open), 'simpler text should be open'); await page.click('button.back');
   // Somebody who guesses right every time skips nothing
   assert.equal((await takeCheck('join-start', correct, { sure: false })).length, 6);
   assert.match(await page.textContent('h1'), /lesson one/); await toHome(); assert.equal(await lit(), 0);
   // Somebody good at logic who has never used GitHub still gets the GitHub lesson
-  const noGit = await takeCheck('join-start', correct, { before: 1 });
-  assert.ok(!noGit.includes('split')); assert.match(await page.textContent('h1'), /1 lesson$/); await snap('start-nogit');
-  await toHome(); assert.equal(await lit(), 5); assert.match(await page.textContent('.go'), /How a change gets accepted/);
+  const noGit = await takeCheck('join-start', correct, { before: [1, 0] });
+  assert.ok(!noGit.includes('split') && !noGit.includes('new-test')); assert.match(await page.textContent('h1'), /3 lessons$/); assert.match(await page.textContent('.body'), /They are on your list/); await snap('start-nogit');
+  await toHome(); assert.equal(await lit(), 3); assert.match(await page.textContent('.go'), /How a change gets accepted/);
   // An experienced person has to solve two tasks on every lesson
   assert.equal((await takeCheck('join-start', correct)).length, 12); assert.match(await page.textContent('h1'), /0 lessons/); await snap('start-ahead');
   await page.click('.next'); await page.click('[data-goal=machine]'); await snap('me');
@@ -69,14 +69,18 @@ try {
   await toHome(); assert.equal(await lit(), 5);
   await page.evaluate(() => { const s = JSON.parse(localStorage['interlock-progress']); delete s.checks['join-final-a']; localStorage['interlock-progress'] = JSON.stringify(s); }); await page.reload();
   // LinuxCNC can't be skipped by logic alone
-  assert.equal((await takeCheck('linuxcnc-start', correct, { before: 0 })).length, 0); assert.match(await page.textContent('.body'), /new to you/);
-  assert.equal((await takeCheck('linuxcnc-start', correct)).length, 8);
+  assert.equal((await takeCheck('linuxcnc-start', correct, { before: [0] })).length, 0); assert.match(await page.textContent('.body'), /new to you/);
+  assert.equal((await takeCheck('linuxcnc-start', correct, { before: [1] })).length, 4); assert.match(await page.textContent('h1'), /2 lessons/);
+  assert.equal((await takeCheck('linuxcnc-start', correct, { before: [2] })).length, 8);
   await toHome(); await snap('home-linuxcnc'); assert.equal(await lit(), 4);
   await page.click('a[href="#phase-join"]'); await page.waitForFunction(() => document.querySelectorAll('.part').length === 6);
-  await takeCheck('join-start', () => 0, { before: 0 }); await toHome(); assert.equal(await lit(), 0);
+  await takeCheck('join-start', () => 0, { before: [0, 0] }); await toHome(); assert.equal(await lit(), 0);
 
   // "I don't know" shows the answer, and not writing anything is not counted as knowing it
   await page.goto(`${url}#lesson-verify`); await page.waitForSelector('.ask'); await page.click('.ask .unsure'); assert.match(await page.textContent('.why'), /This is how it works/); await snap('dont-know');
+  // After a break nothing has to be answered twice, and the front page knows what is left
+  await page.goto(`${url}#lesson-project`); await page.waitForSelector('.ask'); await page.click('.ask .unsure'); await page.click('.next'); await toHome(); assert.match(await page.textContent('.go'), /min left/);
+  await page.goto(`${url}#lesson-project`); await page.waitForSelector('button.back'); await page.click('button.back'); assert.ok(await page.locator('.before').isVisible()); assert.equal(await page.textContent('button.next'), 'Next'); await snap('before');
 
   for (const ph of index.phases) for (const p of [...ph.lessons, ...ph.missions]) {
     const l = await read(p), kind = p.startsWith('missions') ? 'mission' : 'lesson';
@@ -112,8 +116,13 @@ try {
   const reading = await read('lessons/reading.md'), where = reading.questions.find(q => q.id === 'where');
   await page.goto(`${url}#lesson-reading`); await page.click('.next');
   assert.ok(!right(where, 3)); await page.click('.lines [data-k="3"]'); await page.click('[data-s="1"]'); await snap('line-wrong');
-  await page.goto(`${url}#review`); await page.waitForSelector('.front');
-  assert.equal((await page.textContent('.front')).replace(/\W/g, ''), reading.cards.find(c => c.id === where.card).front.replace(/\W/g, '')); await page.click('.reveal'); await snap('review'); await page.click('[data-g=good]');
+  await page.goto(`${url}#review`); await page.waitForSelector('.front'); await snap('review');
+  const front = reading.cards.find(c => c.id === where.card).front.replace(/\W/g, '');
+  const misses = await page.evaluate(() => Object.values(JSON.parse(localStorage['interlock-progress']).cards).filter(c => c.hot).length);
+  let met = 0; assert.ok(misses > 0 && misses < 6, `${misses} misses`); // all misses come before the other cards
+  for (let i = 0; i < misses; i++) { if ((await page.textContent('.front')).replace(/\W/g, '') === front) met++; await page.click('.reveal'); await page.click('[data-g=good]'); }
+  assert.equal(met, 1);
+  await toHome(); assert.doesNotMatch(await page.textContent('.hero'), /cards?\b/); // one review a day is enough
 
   // Final check opens, and part 2 stays shut
   await page.goto(`${url}#home`); await page.waitForSelector('.wiring'); await snap('home-done');

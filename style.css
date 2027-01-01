@@ -59,7 +59,7 @@ pre span{display:block;min-width:max-content}.add{background:light-dark(#d5e8fa,
 .again .example h2{display:none}
 .ask{margin-bottom:22px}.ask h3{margin-bottom:14px}
 .options{display:grid;gap:10px;margin-bottom:14px}
-.options button,.sure button,.reveal,.me section>button,.grade button{min-height:48px;padding:12px 16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:left}
+.options button,.ask>.unsure,.sure button,.reveal,.me section>button,.grade button{min-height:48px;padding:12px 16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:left}
 .options [aria-pressed=true]{border-color:var(--field);background:var(--pale);font-weight:700}
 .options button:disabled{color:inherit;cursor:default;opacity:1}.options .right{border-color:var(--ok);background:var(--pale)}.options .wrong{border-color:var(--bad)}
 .options .right::after{content:"Right answer";display:block;font-size:14px;font-weight:700;color:var(--ok)}.options .wrong::after{content:"Your answer";display:block;font-size:14px;font-weight:700;color:var(--bad)}
@@ -97,3 +97,4 @@ footer{border-top:1px solid var(--line);padding-block:18px 32px;color:var(--soft
 @media(min-width:760px){.hero{grid-template-columns:1fr 1.05fr;gap:44px}.cols{grid-template-columns:1fr 1fr}.field{padding-block:36px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(hover:hover){.options button:hover:enabled,.lines button:hover:enabled,.sure button:hover,.grade button:hover{border-color:var(--link)}}
+.before{color:var(--soft);margin:0 0 10px}

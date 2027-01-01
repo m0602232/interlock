@@ -49,17 +49,17 @@ questions:
     scene: "A change to tempwatch was merged yesterday, and others already have it. It turns out to be wrong."
     ask: "What is the normal way back?"
     options:
-      - "git revert"
-      - "git restore"
-      - "git reset"
+      - "Add a new commit that takes the change back"
+      - "Remove the commit, as if it had never been there"
+      - "Ask everyone to go back to an older copy"
     answer: 1
-    why: "restore only brings back what is already committed, and the bad change is part of that. reset takes the change out of the history, which breaks the copies that others already have. revert keeps the history and adds the correction on top."
+    why: "Others already have the change in their copies. If it disappears from the history, their copies no longer fit together with yours. A new commit on top corrects it for everybody, and anyone can see later what happened."
     card: undo
   - id: own-words
     kind: explain
     scene: "You have fixed the fault. tempwatch used to count a missing temperature as 0 degrees and print OK. Now it prints NO READING. The owner knows nothing about this yet. You may decide how you tested it."
     ask: "Write the description for your pull request, in two or three sentences."
-    model: '"When the sensor is unplugged, the reading is empty and tempwatch printed OK. It now prints NO READING. I added a test for an empty reading and checked that real temperatures, including 0, work as before." It says why, what, and how you know.'
+    model: '"When the sensor is unplugged, the reading is empty and tempwatch printed OK. It now prints NO READING. I added a test for an empty reading and checked that real temperatures, including 0, work as before. An AI agent wrote the repair, and I ran it myself." It says why, what, and how you know.'
     points:
       - "Why it is needed: what went wrong"
       - "What changes"
@@ -76,8 +76,8 @@ cards:
     front: A check fails on your pull request, in code you didn't change. What is the first step?
     back: Read the log, then see whether the main branch fails too.
   - id: undo
-    front: git restore or git revert? A) an edit you haven't committed, B) a bad commit that others already have
-    back: A) restore. B) revert.
+    front: A bad change has been merged, and others already have it. How do you take it back?
+    back: With a new commit that undoes it. Removing it from the history would break other people's copies.
   - id: description
     front: Which three questions should a pull request description answer?
     back: Why is it needed, what changes, and how do you know it works?
@@ -121,6 +121,10 @@ You need a fork only where you aren't allowed to write. In your own project you 
 Nobody writes in the original. You take a copy, mark your changes, and hand it in. The owner reads only the marks, asks about some of them, and then copies them into the original.
 :::
 
+:::deeper Stuck in a merge conflict?
+Sometimes two people change the same line. Git can't know which one is right, so it stops and marks both versions in the file. This is a **merge conflict**. Nothing is broken. You choose the right text, remove the marks and commit. If you want to start over, `git merge --abort` takes you back.
+:::
+
 ## A report people can act on
 
 Before anyone fixes the fault, they must understand it. tempwatch uses a **library**, which is ready-made code from someone else, to read the file. CSV is the file's format: values with commas between them.
@@ -133,31 +137,35 @@ Many projects test every pull request automatically. Green means passed, red mea
 
 [[ask:red-check]]
 
+:::deeper Which of 60 changes broke it?
+Something broke between two versions, with 60 commits between them? `git bisect` finds the commit that broke it. It picks the middle one, you test it, and it drops the half that can't be guilty. About six tests are enough. An AI agent can run this for you, if you give it a command that fails when the fault is there.
+:::
+
 ## The way back
 
 Git can bring back every version of a file that you have committed. So commit first, then let an AI try things, and look at the difference afterwards.
 
 It can't bring back what was never committed, and it can't undo what a command did elsewhere, such as a sent e-mail.
 
+[[ask:undo]]
+
+:::deeper The three commands
+You can also ask an AI agent for the result in plain words, such as "take back yesterday's commit, and keep the history".
+
 ```text
 git restore  drop an edit that you
              haven't committed
-git reset    move the branch back to
-             an older commit
 git revert   add a commit that undoes
              an older one
+git reset    move your branch back to
+             an older commit
 ```
 
-[[ask:undo]]
-
-:::deeper
-Sometimes two people change the same line. Git can't know which one is right, so it stops and marks both versions in the file. This is a **merge conflict**. Nothing is broken. You choose the right text, remove the marks and commit. If you want to start over, `git merge --abort` takes you back.
-:::
-
-:::deeper
-Something broke between two versions, with 60 commits between them? `git bisect` finds the commit that broke it. It picks the middle one, you test it, and it drops the half that can't be guilty. About six tests are enough. An AI agent can run this for you, if you give it a command that fails when the fault is there.
+Use `git reset` only for commits that nobody else has yet.
 :::
 
 ## Say it yourself
+
+Did an AI write the repair? Then say so in your pull request, and say what you tested yourself. Some projects have rules for this, and a few refuse such code. Look in the project's `CONTRIBUTING.md` before you start.
 
 [[ask:own-words]]

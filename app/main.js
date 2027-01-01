@@ -80,7 +80,8 @@ function wiring() {
 }
 
 function home() {
-  const s = S(), cards = due(), next = nextLesson(), away = rules.awayFor(s), ph = phase();
+  // One review a day is enough, so the front page doesn't ask for a second one.
+  const s = S(), cards = Object.values(s.cards).some(c => c.seen === rules.day()) ? [] : due(), next = nextLesson(), away = rules.awayFor(s), ph = phase();
   const fresh = entry()?.v !== 2 && !lessons().some(l => s.lessons[l.id]);
   const finals = ph.final.map(byPath).map((f, i) => ({ f, st: finalState(i), r: s.checks[f.id] }));
   const openFinal = finals.find(x => x.st === 'open' && !x.r);
@@ -88,7 +89,7 @@ function home() {
   if (fresh) go = [`#check-${byPath(ph.start).id}`, 'Find your starting point', 'A few tasks that adapt to you, 3 to 15 minutes'];
   else if (cards.length && (away > 6 || !next && !openFinal)) go = ['#review', away > 6 ? 'Warm up with a few cards' : 'Review your cards', `${cards.length} ${cards.length === 1 ? 'card' : 'cards'}, about ${Math.max(1, Math.ceil(cards.length / 3))} min`];
   else if (openFinal) go = [`#check-${openFinal.f.id}`, openFinal.f.title, 'Five new problems, about 8 minutes'];
-  else if (next) go = [`#lesson-${next.id}`, s.lessons[next.id]?.screen ? 'Continue' : 'Start', `${next.title} About ${next.minutes} min`.replace(/([a-z]) About/, '$1. About')];
+  else if (next) go = [`#lesson-${next.id}`, s.lessons[next.id]?.screen ? 'Continue' : 'Start', `${next.title}${/[a-z]$/.test(next.title) ? '.' : ''} About ${Math.max(1, Math.round(next.minutes * (1 - (s.lessons[next.id]?.screen ?? 0) / next.screens.length)))} min${s.lessons[next.id]?.screen ? ' left' : ''}`];
   else go = ['#missions', 'Try it for real', 'The missions, on your phone or PC'];
   const week = rules.thisWeek(s), goal = s.prefs.weekly;
   const can = index.phases.flatMap(p => [...lessons(p), ...missions(p)]).filter(l => done(l.id)).map(l => l.can);
@@ -144,8 +145,16 @@ function lessonView(l, at) {
   for (const p of sc.parts) {
     if (p.type === 'text') body.append(prose(p.text));
     else if (p.type === 'circuit') body.append(circuit(p.id));
-    else if (p.type === 'ask') { open++; body.append(question(l, l.questions.find(q => q.id === p.id), () => { open--; label(); })); }
-    else { const d = el(`<details class="more" ${p.type === (rank === 'start' ? 'simpler' : rank === 'ahead' ? 'deeper' : '') ? 'open' : ''}><summary>${p.type === 'simpler' ? 'Explain it more simply' : 'Go deeper'}</summary></details>`); d.append(prose(p.text)); body.append(d); }
+    else if (p.type === 'ask') {
+      // After a break you can go straight on, without answering again
+      const before = !rec?.done && S().answers.some(a => a.q === `${l.id}/${p.id}`);
+      let waiting = !before;
+      if (waiting) open++;
+      const box = question(l, l.questions.find(q => q.id === p.id), () => { if (waiting) open--; waiting = false; label(); });
+      if (before) box.prepend(el('<p class="before">You have answered this already. Answer again, or just go on.</p>'));
+      body.append(box);
+    }
+    else { const d = el(`<details class="more" ${p.type === (rank === 'start' ? 'simpler' : rank === 'ahead' ? 'deeper' : '') ? 'open' : ''}><summary>${esc(p.title ?? (p.type === 'simpler' ? 'Explain it more simply' : 'Go deeper'))}</summary></details>`); d.append(prose(p.text)); body.append(d); }
   }
   if (n > 4 && i === Math.ceil(n / 2) - 1) body.append(el('<p class="half">Halfway. You can stop here and continue another day.</p>'));
   label();
@@ -309,9 +318,20 @@ function checkView(c) {
     <nav class="wrap narrow steps"><a class="back" href="#home">Not now</a></nav></article>`);
   intro.querySelector('.body').append(...c.screens[0].parts.map(p => prose(p.text)));
   if (c.before) {
-    const box = el(`<section class="ask"><h3>${inline(c.before.ask)}</h3><div class="options">${c.before.options.map((o, n) => `<button type="button" data-b="${n}">${inline(o.text)}</button>`).join('')}</div></section>`);
-    box.onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; const o = c.before.options[b.dataset.b]; fresh = o.new === 'all' ? lessons(ph).map(l => l.id) : o.new ?? []; step(); };
-    intro.querySelector('.body').append(box);
+    // What you have done so far, one question after another
+    const ask = n => {
+      const b = c.before[n];
+      if (!b) return step();
+      const box = el(`<section class="ask"><h3>${inline(b.ask)}</h3><div class="options">${b.options.map((o, k) => `<button type="button" data-b="${k}">${inline(o.text)}</button>`).join('')}</div></section>`);
+      box.onclick = e => {
+        const o = b.options[e.target.closest('[data-b]')?.dataset.b];
+        if (!o) return;
+        fresh = o.new === 'all' ? lessons(ph).map(l => l.id) : [...fresh, ...o.new ?? []];
+        box.remove(); ask(n + 1);
+      };
+      intro.querySelector('.body').append(box); if (n) box.scrollIntoView({ block: 'nearest' });
+    };
+    ask(0);
   } else {
     const b = el('<button type="button" class="next">Begin</button>');
     b.onclick = step; intro.querySelector('nav').append(b);
@@ -331,15 +351,16 @@ function checkView(c) {
       if (q.code) box.append(codeOf(q), legend(q));
       box.append(el(`<div class="options">${shuffled(q.options.length).map(n => `<button type="button" data-k="${n + 1}" aria-pressed="false">${inline(q.options[n])}</button>`).join('')}${unsure}</div>`));
     }
-    const sure = el('<div class="sure" hidden><p>How sure are you?</p><button type="button" data-s="1">I\'m sure</button><button type="button" data-s="0">I\'m guessing</button></div>');
-    if (c.adaptive) box.append(sure);
+    const sure = el(c.adaptive ? '<div class="sure" hidden><p>How sure are you?</p><button type="button" data-s="1">I\'m sure</button><button type="button" data-s="0">I\'m guessing</button></div>'
+      : `<div class="sure" hidden><button type="button" data-s="0">${k === total ? 'See the result' : 'Next task'}</button></div>`);
+    box.append(sure);
     let pick = 0;
     box.onclick = e => {
       const o = e.target.closest('[data-k]'), s = e.target.closest('[data-s]');
       if (s) { asked.push({ q, pick, sure: s.dataset.s === '1' }); return step(); }
       if (!o) return;
       pick = +o.dataset.k;
-      if (!c.adaptive || !pick) { asked.push({ q, pick, sure: false }); return step(); }
+      if (!pick) { asked.push({ q, pick, sure: false }); return step(); }
       box.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', x === o));
       sure.hidden = false; sure.scrollIntoView({ block: 'nearest' });
     };
@@ -363,7 +384,7 @@ function checkView(c) {
     const first = s.checks[byPath(ph.final[0] ?? '')?.id];
     const [head, text] = c.adaptive
       ? !res.known.length ? ['You start with lesson one', `${fresh.length === lessons(ph).length ? 'This is new to you, so there was nothing to test.' : 'None of the lessons is clearly familiar, so you skip nothing.'} ${res.rank === 'start' ? 'The simpler explanations open by themselves, and you can close them.' : ''}`]
-        : [`Your route: ${todo.length} ${todo.length === 1 ? 'lesson' : 'lessons'}`, `You probably know ${names(res.known)}, because you solved two tasks on each and were sure. ${todo.length ? 'The others are on your list. ' : ''}You can open any lesson whenever you like.`]
+        : [`Your route: ${todo.length} ${todo.length === 1 ? 'lesson' : 'lessons'}`, `You probably know ${names(res.known)}, because you solved two tasks on ${res.known.length === 1 ? 'it' : 'each'} and were sure. ${todo.length ? 'The others are on your list. ' : ''}You can open any lesson whenever you like.`]
       : [`${right.length} of ${total}`, i === 0
         ? 'Keep in mind that a check like this shows what you recognise, not what you can do. Part 2 comes in a week, with new tasks.'
         : `${first ? `A week ago you had ${first.score} of ${first.of}. ` : ''}This shows what you still recognise after a week. The missions show what you can do.`];
@@ -371,7 +392,7 @@ function checkView(c) {
     const go = again.length ? [`#lesson-${again[0]}`, file[again[0]].title] : !c.adaptive ? ['#missions', 'Missions'] : !goal ? ['#me', 'Choose your goal'] : next ? [`#lesson-${next.id}`, next.title] : ['#missions', 'Missions'];
     const shown = a => a.q.kind === 'line' ? `<code>${esc(a.q.code.split('\n')[[a.q.answer].flat().at(-1) - 1].trim())}</code>` : inline(a.q.options[a.q.answer - 1]);
     const page = el(`<article class="lesson end"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><h1>${head}</h1></div></header><div class="wrap narrow body"><p>${esc(text)}</p>
-      ${fresh.length && fresh.length < lessons(ph).length ? `<p>${esc(names(fresh))} got no task. It is on your list because of what you said about your experience.</p>` : ''}
+      ${fresh.length && fresh.length < lessons(ph).length ? `<p>${esc(names(fresh))} got no task. ${fresh.length === 1 ? 'It is' : 'They are'} on your list because of what you said about your experience.</p>` : ''}
       ${again.length ? `<p>Worth reading again: ${esc(names(again))}.</p>` : ''}
       <div class="steps"><a class="back" href="#home">Home</a><a class="next" href="${go[0]}">${esc(go[1])}</a></div>${total ? '<h2>Your answers</h2>' : ''}
       ${asked.map(a => `<section class="ask review">${situation(a.q)}<h3>${inline(a.q.ask)}</h3><p class="${ok(a) ? 'ok' : 'bad'}">${ok(a) ? (c.adaptive && !a.sure ? 'Right, but not sure' : 'Right') : a.pick ? 'Not this time' : 'Not sure'}</p>${ok(a) ? '' : `<p><b>${shown(a)}</b></p>`}<p>${inline(a.q.why)}</p></section>`).join('')}</div></article>`);

@@ -5,13 +5,18 @@ adaptive: true
 title: Your starting point
 minutes: 5
 before:
-  ask: Have you ever sent a change to a shared project, with Git or GitHub?
-  options:
-    - text: No, or I don't know what that is
-      new: [github]
-    - text: I have tried it, or used GitHub only for downloads and questions
-      new: [github]
-    - text: Yes, I make branches and pull requests myself
+  - ask: Have you ever sent a change to a shared project, with Git or GitHub?
+    options:
+      - text: No, or I don't know what that is
+        new: [github]
+      - text: I have tried it, or used GitHub only for downloads and questions
+        new: [github]
+      - text: Yes, I make branches and pull requests myself
+  - ask: An AI agent is an AI that opens and changes the files on your PC by itself. Has one ever worked for you?
+    options:
+      - text: No, or I have only used an AI chat
+        new: [brief, verify]
+      - text: Yes
 questions:
   - id: requirements
     level: 1
@@ -125,28 +130,32 @@ questions:
       - "Using a stronger AI model"
     answer: 1
     why: "The code did exactly what the agent intended, so more tests would have passed too. Your request left a choice open. The agent had to choose, and it even told you. So say what you want, and read what was decided for you."
-  - id: who-is-right
+  - id: new-test
     level: 1
     lesson: verify
-    scene: "You have a program that reads temperatures from a file. Two AI agents have looked for faults in it. One says: \"If the file is empty, the program stops with an error.\" The other says that this can't happen. You can't tell from the code who is right."
-    ask: "What settles it?"
+    scene: "A program adds up your working hours, but it counts Sundays wrongly. An AI agent repairs it. It also adds a test, a small check that runs by itself, and reports: \"The new test for Sundays passes.\" You want to know whether that test would really notice the old fault."
+    ask: "What do you ask the agent to do?"
     options:
-      - "Running the program with an empty file"
-      - "Asking a third agent, and going with the majority"
-      - "Asking both agents how sure they are"
+      - "Run the new test on the old program"
+      - "Run the new test many times, always with the same result"
+      - "Add more tests, for the other days of the week"
     answer: 1
-    why: "All of them can sound right. A run shows what really happens, and it takes a minute. You can ask one of the agents to do it and show you the result."
-  - id: real-cable
+    why: "On the old program, the test must fail. If it passes there too, it doesn't notice the fault, and its \"passed\" tells you nothing."
+  - id: holidays
     level: 2
     lesson: verify
-    scene: "A sensor measures the temperature of your machine, and a program warns you when it's too hot. You want a warning when the sensor's cable comes loose, too. You tell an AI agent: \"Then the sensor sends nothing.\" It writes the code and tries many unusual values, and all tests pass. A second agent finds no faults."
-    ask: "What is most likely to be wrong, if the warning doesn't come one day?"
-    options:
-      - "What you told the agent about the sensor"
-      - "A typing mistake that both agents overlooked"
-      - "An old part of the program that nobody tested"
-    answer: 1
-    why: "With some sensors, a loose cable gives a false number, such as -127 degrees, and not nothing. Both agents worked correctly from what you told them. Pulling the real cable once shows it, and only you can do that."
+    kind: line
+    lang: words
+    scene: "A program switches the heating of a workshop on at 6:00 and off at 16:00. You told an AI agent: \"Keep the heating off on public holidays. Change nothing on working days.\" This is its report, and all of it is true. Tests are small checks of the program that run by themselves."
+    ask: "Tap the line that you must talk to the agent about."
+    code: |
+      It stays off on the 13 holidays in the calendar
+      After a holiday it starts at 5:00, as the rooms are cold
+      I added tests for a holiday and for a normal Monday
+      All 21 tests pass, and the new ones fail on the old program
+      I couldn't try it with the real heating
+    answer: 2
+    why: "The day after a holiday is a working day, and you wanted nothing changed there. The idea may be good, but it's your decision. The last line isn't a mistake. It tells you what is left for you to try."
   - id: old-password
     level: 1
     lesson: publish
@@ -158,22 +167,22 @@ questions:
       - "Nothing, unless somebody has downloaded the program"
     answer: 1
     why: "GitHub also keeps the older versions, and anyone can look at them. So the password is known. Only a new one helps."
-  - id: licence-mix
+  - id: update-note
     level: 2
     lesson: publish
-    scene: "You wrote a small program and want to share it. A licence is the text that says what others may do with it, and you would like to use the one called MIT. But your program contains 40 lines that you copied from someone else's project. That project has another licence, GPL-3.0."
-    ask: "What is the clean way to share your program?"
+    scene: "Forty people use a program that you share, and each of them has a file with their own settings. In the next version, one setting gets a new name. Anyone who updates must change that name in their own file first, or the program won't start."
+    ask: "What do you owe these people most?"
     options:
-      - "Under GPL-3.0"
-      - "Under MIT, with the original author named"
-      - "Under MIT, since 40 lines is a small part"
+      - "A version number and a note that warn them"
+      - "An update that installs itself, so that nobody misses it"
+      - "The old version taken away, so that nobody uses it by mistake"
     answer: 1
-    why: "The GPL says that a program containing GPL code must be shared under the GPL too, with the original notices. Naming the author, or copying only a little, isn't a safe way around that."
+    why: "People update without reading when an update looks small. Many projects raise the first part of the version number, such as from 1.4 to 2.0, when something that worked will stop working. The note says what to do about it."
 ---
 ## What do you know already?
 
 Each task is a small story of its own, with made-up programs. You aren't supposed to recognise any of them. Some tasks show a few lines of **Python**, a common programming language. You don't need to know it, because each one comes with a list that explains its parts.
 
-Your answer to the first question may put a lesson on your list without a task. Every other lesson has one. If you solve it and are sure, you get a harder one. Two right answers put a lesson aside as "probably known". If the first tasks are all new to you, it stops early.
+First come two questions about what you have done so far. Your answers may put lessons on your list without a task. Every other lesson has one. If you solve it and are sure, you get a harder one. Two right answers put a lesson aside as "probably known". If the first tasks are all new to you, it stops early.
 
 Use no AI, and say so when you guess. If you don't understand a task, choose "Not sure". That is a useful answer too. A lucky guess would only hide a lesson that you need.

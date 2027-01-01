@@ -32,11 +32,11 @@ questions:
     scene: "A program runs a coolant pump in short bursts, with a pause after each one. You ask an AI agent to make the pause 30 minutes instead of 10. It does, and all tests pass. In its report it writes: \"The coolant on the part may dry during the longer pause. I can't tell from the code whether that matters.\""
     ask: "What do you do with that sentence?"
     options:
-      - "Find out at the machine"
-      - "Ask it to decide, because it knows the program best"
-      - "Nothing, because all tests pass"
+      - "Look at a part after 30 minutes"
+      - "Ask a second agent to check whether the first one is right"
+      - "Go back to 10 minutes, to be on the safe side"
     answer: 1
-    why: "The agent told you where its knowledge ends. Tests check the code, and not the coolant. One look at the part after 30 minutes answers it."
+    why: "The agent told you where its knowledge ends. A second agent knows no more about your coolant than the first. One look at the part answers it."
   - id: best-brief
     lesson: brief
     scene: "A program runs a pump that takes water from a tank. You want an AI agent to make it safer."
@@ -59,7 +59,7 @@ questions:
     why: "Separate branches keep separate matters apart. A commit on the waiting branch would become part of that review."
   - id: at-home
     lesson: publish
-    scene: "You copy part of a GPL program into the program that controls your own machine. Only you use it, and you don't give it to anyone."
+    scene: "You copy part of a GPL program into the program that controls your own machine. The machine and the program stay in your workshop."
     ask: "What does the GPL ask of you now?"
     options:
       - "Nothing yet"

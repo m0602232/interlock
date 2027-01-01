@@ -1,0 +1,68 @@
+# Runs the commands of the mission "Repair a real bug with an AI" on Windows, in PowerShell.
+name: Practice on Windows
+on:
+  push:
+    branches: [main]
+    paths: ['practice/**', 'missions/first-fix.md', '.github/workflows/practice-on-windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Install the tools with winget
+        run: |
+          winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements --disable-interactivity
+          echo "Git: exit code $LASTEXITCODE"
+          winget install --id Python.Python.3.13 -e --accept-source-agreements --accept-package-agreements --disable-interactivity
+          echo "Python: exit code $LASTEXITCODE"
+          winget install Anthropic.ClaudeCode --accept-source-agreements --accept-package-agreements --disable-interactivity
+          echo "Claude Code: exit code $LASTEXITCODE"
+          exit 0
+      - name: Check the versions in a new window
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+          git --version
+          python --version
+          py --version
+          claude --version
+          exit 0
+      - name: Get the project and see the fault
+        run: |
+          git clone -q https://github.com/${{ github.repository }}
+          cd interlock/practice/tempwatch
+          $out = python tempwatch.py sample.csv
+          $out
+          if (-not ($out -match '14:10.*OK')) { throw 'The fault should show here' }
+          python -m unittest
+          if ($LASTEXITCODE) { throw 'The old tests should pass' }
+          git switch -c fix-missing-reading
+      - name: Repair it, as the agent would
+        working-directory: interlock/practice/tempwatch
+        run: python ../../tests/practice_fix.py
+      - name: Check the work and prove the new test
+        working-directory: interlock/practice/tempwatch
+        run: |
+          git diff --stat
+          $out = python tempwatch.py sample.csv
+          $out
+          if (-not ($out -match '14:10.*NO READING')) { throw 'NO READING is missing' }
+          cp sample.csv zero.csv
+          (Get-Content zero.csv) -replace '14:00,38.5', '14:00,0' | Set-Content zero.csv
+          $out = python tempwatch.py zero.csv
+          $out
+          if (-not ($out -match '14:00.*OK')) { throw 'A real zero must still be OK' }
+          rm zero.csv
+          $ErrorActionPreference = 'Continue'
+          git stash push tempwatch.py
+          cmd /c "python -m unittest 2>&1"
+          if (-not $LASTEXITCODE) { throw 'The new test should fail on the old program' }
+          git stash pop
+          cmd /c "python -m unittest 2>&1"
+          if ($LASTEXITCODE) { throw 'All tests should pass now' }
+          git status --short
+          exit 0

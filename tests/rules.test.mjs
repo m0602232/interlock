@@ -20,12 +20,13 @@ test('a card moves up when known and starts again when missed', () => {
   c = r.gradeCard(c, 'missed', 1, T); assert.deepEqual([c.box, c.due], [0, '2027-01-05']);
 });
 
-test('sure but wrong comes back first, today', () => {
+test('what you missed comes back first, today', () => {
   const s = r.emptyState();
   s.cards['a/old'] = { box: 1, due: '2026-12-01' };
   r.recordAnswer(s, 'b/q', false, true, 'b/c', 1, T);
   r.recordAnswer(s, 'b/q2', true, true, 'b/d', 2, T);
-  assert.deepEqual(r.dueCards(s, T), ['b/c', 'a/old']);
+  s.cards['a/new'] = { box: 0, due: T };
+  assert.deepEqual(r.dueCards(s, T), ['b/c', 'a/new', 'a/old']); // then the least known
   assert.equal(r.gradeCard(s.cards['b/c'], 'good', 1, T).hot, undefined);
 });
 
@@ -41,6 +42,9 @@ test('a long break never brings more than ten cards', () => {
   const s = r.emptyState();
   for (let i = 0; i < 30; i++) s.cards['l/' + i] = { box: 0, due: '2026-10-01' };
   assert.equal(r.dueCards(s, T).length, 10);
+  for (const k of r.dueCards(s, T)) s.cards[k] = r.gradeCard(s.cards[k], 'good', 1, T);
+  assert.equal(r.dueCards(s, T).length, 0); // ten a day, and then you are done
+  assert.equal(r.dueCards(s, '2027-01-05').length, 10);
 });
 
 const tasks = ['a', 'b', 'c', 'd'].flatMap(lesson => [1, 2].map(level => ({ id: lesson + level, lesson, level })));

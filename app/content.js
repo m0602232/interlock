@@ -15,15 +15,15 @@ export function parseLesson(text) {
   return lesson;
 }
 
-// Text, [[ask:id]], [[circuit:kind]], and :::simpler / :::deeper blocks.
+// Text, [[ask:id]], [[circuit:kind]], and :::simpler / :::deeper blocks. A name after :::deeper becomes its button.
 function splitParts(body) {
   const parts = [];
-  const mark = /^\[\[(ask|circuit):([a-z0-9-]+)\]\]\s*$|^:::(simpler|deeper)\n([\s\S]*?)^:::\s*$/gm;
+  const mark = /^\[\[(ask|circuit):([a-z0-9-]+)\]\]\s*$|^:::(simpler|deeper)(?: +(.+))?\n([\s\S]*?)^:::\s*$/gm;
   let at = 0, m;
   const text = s => { if (s.trim()) parts.push({ type: 'text', text: s }); };
   while ((m = mark.exec(body))) {
     text(body.slice(at, m.index));
-    parts.push(m[1] ? { type: m[1], id: m[2] } : { type: m[3], text: m[4] });
+    parts.push(m[1] ? { type: m[1], id: m[2] } : { type: m[3], title: m[4]?.trim(), text: m[5] });
     at = mark.lastIndex;
   }
   text(body.slice(at));

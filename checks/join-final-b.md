@@ -40,12 +40,12 @@ questions:
     options:
       - "Ask for a way that keeps the old name"
       - "Accept it, because the tests pass and the agent told you"
-      - "Delete the work, and do it again with another AI"
+      - "Accept it, and mention the new name in the release note"
     answer: 1
-    why: "The limit was there because other people's files would stop working, and the tests don't know those people. The agent was open about it, so the rest of its work may be fine. Repeat the limit and give the reason."
+    why: "The limit was there because other people's files would stop working, and the tests don't know those people. The agent was open about it, so the rest of its work may be fine. A note doesn't help the people who never read it. Repeat the limit and give the reason."
   - id: breaking
     lesson: publish
-    scene: "People open their measurement files with your tool. The next version can't open the old file format any more. Your tool is at version 3.1.4 and uses semantic versioning."
+    scene: "People open their measurement files with your tool. The next version can't open the old file format any more. Your tool is at version 3.1.4."
     ask: "What is the next version number?"
     options: ["4.0.0", "3.2.0", "3.1.5"]
     answer: 1
@@ -55,11 +55,11 @@ questions:
     scene: "Your program must work for years, and it needs a library, code written by someone else, to talk to a sensor. You couldn't repair that library yourself. You find three on GitHub, where stars show how many people like a project."
     ask: "Which would you rather depend on?"
     options:
-      - "300 stars, last problem report answered a week ago"
-      - "12,000 stars, last change three years ago, 400 open reports"
-      - "40 stars, published last weekend, no problem reports yet"
+      - "300 stars, 60 open reports, the last answer a week ago"
+      - "12,000 stars, 3 open reports, the last change three years ago"
+      - "900 stars, no open reports, published last weekend"
     answer: 1
-    why: You will need someone to be there. Popularity in the past doesn't fix tomorrow's problem.
+    why: You will need someone to be there. Open reports are normal in a project that people use. Stars show what was popular, and not who still answers.
 ---
 ## What stayed with you?
 
