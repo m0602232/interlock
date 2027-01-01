@@ -16,25 +16,31 @@ questions:
   - id: window
     level: 1
     lesson: running
-    ask: "What does that tell you about the machine's movement?"
-    scene: "LinuxCNC is moving a milling machine through a cut. Suddenly its window on the screen freezes, and no button answers."
+    scene: "LinuxCNC is moving a milling machine through a long cut. Suddenly its window on the screen freezes, and no button answers. The PC itself hasn't crashed."
+    ask: "What does the machine do?"
     options:
-      - "Nothing, it may well continue"
-      - "It has stopped, since the window controls it"
+      - "It probably goes on with the cut"
+      - "It stops at once, because the window controls it"
       - "It stops at the end of the current line of the program"
     answer: 1
-    why: "The window and the motion control are separate processes. Use the physical emergency stop."
-  - id: own-script
+    why: "LinuxCNC is several programs that run side by side. One draws the window, and another one moves the motors. The second doesn't wait for the first. Only the physical emergency stop is sure to work."
+    wrong:
+      2: "The window passes your clicks on. It doesn't move the motors itself."
+      3: "The part that moves the motors reads the program by itself. It doesn't ask the window for the next line."
+  - id: edited-ini
     level: 2
     lesson: running
-    scene: "You want a lamp beside your machine that shows whether LinuxCNC is in emergency stop. For that you write a small program of your own, which runs on the same PC."
-    ask: "How does your program find out?"
+    scene: "LinuxCNC is open. In a text editor, you change the machine's highest speed in its settings file, the INI file, and save it. You check the file, and the new number is there. But LinuxCNC goes on using the old one."
+    ask: "Why?"
     options:
-      - "It asks LinuxCNC while it runs"
-      - "It reads LinuxCNC's settings file, the INI file, again and again"
-      - "It reads the program for the workpiece, the G-code"
+      - "It read the file only when it started"
+      - "Only an administrator may change this file"
+      - "The running G-code program sets the highest speed"
     answer: 1
-    why: "LinuxCNC has an interface for Python that other programs can ask. The INI file holds fixed settings, and not what is happening now."
+    why: "A running program works with what it has in its memory. LinuxCNC reads the INI file at the start, so close it and start it again."
+    wrong:
+      2: "Then you couldn't have saved it. The new number is in the file."
+      3: "G-code asks for a speed. The machine's own limit comes from the INI file."
   - id: log
     level: 1
     lesson: terminal
@@ -55,6 +61,9 @@ questions:
       - "Line 12 comes too early in the file"
     answer: 1
     why: "Line 10 loaded the part called `not`, and nothing complained. But that part has no pin with this name. It is called `not.0.in`."
+    wrong:
+      2: "The message would come from line 10, where the part is loaded."
+      3: "The part was loaded in line 10 and added in line 11, so line 12 may use it."
   - id: clean-start
     level: 2
     lesson: terminal
@@ -66,6 +75,9 @@ questions:
       - "`sudo rm -rf ~/linuxcnc/configs`"
     answer: 1
     why: "`mv` moves the folder to a new name. LinuxCNC no longer finds it, but you still have it. `rm` deletes, with or without the `f`, and there is no recycle bin. `sudo` only does the same with more rights."
+    wrong:
+      2: "Without the `f` it sometimes asks a question first. But it deletes all the same."
+      3: "`sudo` runs the same command as administrator. It deletes even more easily."
   - id: units
     level: 1
     lesson: config
@@ -77,6 +89,9 @@ questions:
       - "About 100 mm per second, because LinuxCNC converts it"
     answer: 1
     why: "The number stays, but its unit changes. LinuxCNC doesn't convert it."
+    wrong:
+      2: "The line says only 4. The unit comes from `LINEAR_UNITS`, and you changed that."
+      3: "LinuxCNC takes the number as it is. You must convert it yourself."
   - id: which-number
     level: 2
     lesson: config
@@ -88,6 +103,9 @@ questions:
       - "The G-code file"
     answer: 1
     why: "How far a machine can travel belongs to the machine itself, so it is in the INI file. The HAL file holds the connections between signals, and the G-code holds the movements for one job."
+    wrong:
+      2: "The HAL file connects signals, such as switches and motors. It holds no travel."
+      3: "Another G-code program would have the same problem. The limit belongs to the machine."
   - id: pump
     level: 1
     lesson: hal
@@ -114,6 +132,9 @@ questions:
       - "It stays undefined"
     answer: 1
     why: "`not` turns FALSE into TRUE, so both inputs of `and2` are TRUE. The pump runs on request while the tank isn't empty."
+    wrong:
+      2: "Follow `tank-empty` through the part `not`. What comes out when FALSE goes in?"
+      3: "Both parts have an `addf` line, so they run and their outputs have a value."
   - id: second-gate
     level: 2
     lesson: hal
@@ -134,6 +155,9 @@ questions:
     options: ["FALSE, and it never changes", "TRUE, one cycle later than usual", "TRUE, as soon as all three are TRUE"]
     answer: 1
     why: "There are two parts, but only `and2.0` has an `addf` line. `and2.1` is never run, so its output never changes from FALSE."
+    wrong:
+      2: "One cycle late would happen if both parts ran in the wrong order. Count the `addf` lines."
+      3: "The connections are right. But a part must also be run. Compare the parts with the `addf` lines."
 ---
 ## What do you know already?
 

@@ -1,73 +1,98 @@
 ---
 id: join-final-a
 kind: check
+example: pumpguard
 title: Check yourself, part 1
 minutes: 8
 questions:
-  - id: last-value
+  - id: err-level
     lesson: reading
-    scene: "A display on the wall shows the temperature in a workshop. The sensor sends each temperature as text, such as \"23.5\". When the sensor fails, it sends \"ERR\" instead. During a short failure, the display should go on showing the last good temperature. After an hour at about 24 degrees, the sensor breaks for good."
-    ask: "What does the display show from then on?"
+    scene: "Suppose that the sensor sends the text ERR, and no number, when its cable breaks. This is the heart of pumpguard, for the time while the switch is on. The water is 40 cm deep when the cable breaks, and the watering goes on."
+    ask: "What does this program do with the pump?"
     read:
-      - "`for text in readings:` repeats the indented lines for each text that the sensor sends. `text` is the newest one."
-      - "`float(text)` turns the text into a number. With \"ERR\" it fails."
-      - "`except ValueError:` says what to do when that fails. `pass` means: do nothing."
-      - "`show(last)` puts the number on the display."
+      - "`level = 100` stores 100 under the name `level`."
+      - "`for text in readings:` repeats the lines below it for each text that the sensor sends."
+      - "`level = float(text)` turns the text into a number and stores it. With ERR that fails."
+      - "`except ValueError:` says what to do when it fails. `pass` means: do nothing, and go on."
+      - "`pump(level >= 15)` runs the pump if `level` is 15 or more. Otherwise it stops the pump."
     code: |
-      last = 21.0
+      level = 100
       for text in readings:
           try:
-              last = float(text)
+              level = float(text)
           except ValueError:
               pass
-          show(last)
+          pump(level >= 15)
     options:
-      - "The last good temperature, for ever"
-      - "21.0 degrees"
-      - "An error message"
+      - "It lets it run, even when the tank is empty"
+      - "It stops it at the first ERR"
+      - "It stops it when the water falls below 15 cm"
     answer: 1
-    why: The plan B is to do nothing, so the old value stays. It looks alive, and that is the danger. It should also show how old the value is.
-  - id: film-dries
+    why: "With ERR, nothing is stored, so `level` stays 40 for ever. The program goes on comparing 40 with 15, and the pump runs dry. An old value that looks alive is more dangerous than an error."
+    wrong:
+      2: "ERR isn't a number, but the program has a plan for that: do nothing. After that, `level` is still 40."
+      3: "The real water falls, but the program no longer hears about it. Which value does `level` have?"
+  - id: real-cable
     lesson: verify
-    scene: "A program runs a coolant pump in short bursts, with a pause after each one. You ask an AI agent to make the pause 30 minutes instead of 10. It does, and all tests pass. In its report it writes: \"The coolant on the part may dry during the longer pause. I can't tell from the code whether that matters.\""
-    ask: "What do you do with that sentence?"
+    scene: "On a web page you read that the sensor sends ERR when its cable breaks. So you tell an AI agent: \"Stop the pump when the sensor sends ERR.\" The agent does it and shows you four tests, and all of them pass. The first one fails on the old program, as it should. Now you pull out the cable at the real tank, and the pump keeps running."
+    ask: "Which explanation fits all of this?"
+    lang: table
+    code: |
+      sensor sends ERR   pump stops
+      water at 14 cm     pump stops
+      water at 15 cm     pump runs
+      water at 40 cm     pump runs
     options:
-      - "Look at a part after 30 minutes"
-      - "Ask a second agent to check whether the first one is right"
-      - "Go back to 10 minutes, to be on the safe side"
+      - "The real sensor doesn't send ERR"
+      - "The repair doesn't work"
+      - "The limit of 15 cm is too low"
     answer: 1
-    why: "The agent told you where its knowledge ends. A second agent knows no more about your coolant than the first. One look at the part answers it."
-  - id: best-brief
+    why: "The first test shows that the program stops when it gets ERR. It didn't stop, so it didn't get ERR. With a loose cable, some sensors send 0, or a very large number, or nothing at all. The mistake is in what you told the agent, and only the real cable could show it."
+    wrong:
+      2: "The first test passes on the new program and fails on the old one. So the repair works, if ERR comes."
+      3: "The limit decides what happens at low water. Here the cable was pulled out, and the depth didn't matter."
+  - id: on-off
     lesson: brief
-    scene: "A program runs a pump that takes water from a tank. You want an AI agent to make it safer."
-    ask: "Which request could the agent finish, and prove that it's finished?"
+    scene: "Your request to an AI agent was: \"Stop the pump below 15 cm. Run it from 15 cm up.\" It does exactly that. But each time the pump stops, the water in the hose runs back into the tank, and the level rises by 2 cm. So the pump starts again, and stops again a few seconds later, over and over."
+    ask: "Which sentence must you add to end this?"
     options:
-      - "Stop the pump when the tank is empty"
-      - "Make sure that the pump can never be damaged by running dry"
-      - "Go through the pump code and fix everything that looks risky"
+      - "After a stop, it may run again only from 30 cm up"
+      - "Stop it below 20 cm already, and run it from 20 cm up"
+      - "Measure the water ten times a second, and not once"
     answer: 1
-    why: "It names one case and one result, so anyone can test it. The others have no point at which they are done."
-  - id: same-branch
+    why: "Now the 2 cm from the hose aren't enough for a new start. Stopping and starting need two different limits. The agent can suggest this, but it learns about the water in the hose only from you."
+    wrong:
+      2: "Then the same thing happens at 20 cm. It stops at 19, rises to 21 and starts again."
+      3: "Then it notices the 2 cm even sooner, and the pump starts and stops faster."
+  - id: both-changes
     lesson: github
-    scene: "In someone else's project, your pull request for a new alarm is waiting for review. Now you find a typo in the manual. It has nothing to do with the alarm."
-    ask: "What is the best way to fix it?"
+    scene: "You repaired the fault with the cable on a branch named `cable`, and sent the owners of pumpguard a pull request from it. While you wait for their answer, you build a display that shows litres. You save this on the branch `cable` too, and push it. The owners want the repair today. They don't want the display."
+    ask: "What happens if they merge your pull request now?"
     options:
-      - "With a second pull request"
-      - "With one more commit on the branch that is waiting"
-      - "With a comment in the first one, so that they fix it themselves"
+      - "They get the repair and the display"
+      - "They get only the repair, because the pull request was opened for it"
+      - "Git asks them which of the two they want"
     answer: 1
-    why: "Separate branches keep separate matters apart. A commit on the waiting branch would become part of that review."
-  - id: at-home
+    why: "A pull request contains everything on its branch, also what you add later. Now they must refuse both, or ask you to take the display out again. One branch for each matter keeps the repair free."
+    wrong:
+      2: "The title says what it was opened for. The branch says what is in it."
+      3: "Git asks only when two changes meet in the same line. Here it joins everything without a question."
+  - id: cm-to-mm
     lesson: publish
-    scene: "You copy part of a GPL program into the program that controls your own machine. The machine and the program stay in your workshop."
-    ask: "What does the GPL ask of you now?"
+    scene: "You share your own version of pumpguard, and fifty people use it. Each has a settings file with the line `stop_below = 15`, in cm. In your next release, the program measures in mm. So everyone must change that line to 150, and your release note says so. One user updates without reading the note."
+    ask: "What happens at that user's tank?"
     options:
-      - "Nothing yet"
-      - "To name the original author on your website or GitHub page"
-      - "To publish your whole program under the GPL"
+      - "The pump runs until only 1.5 cm are left"
+      - "The pump stops at 15 cm, as before"
+      - "The program stops with an error message"
     answer: 1
-    why: "You may use and change GPL programs in private as you like. The duties begin when you pass the program on, and then others must get the code on the same terms."
+    why: "The program reads 15 and takes it as 15 mm. Nobody gets a message, and the pump may be ruined. Two things help. Raise the first part of the version number, such as from 1.4.2 to 2.0.0, because something that worked stops working. And give the setting a new name, such as `stop_below_mm`. Then an old file causes an error, and not a dry pump."
+    wrong:
+      2: "The file still says 15, but the program now counts in mm."
+      3: "15 is a perfectly good number, so the program has no reason to complain. That's what makes this change dangerous."
 ---
-## New problems, no help
+## Five tasks about one pump
 
-Five tasks you haven't seen. Don't use AI or look back. You see the answers at the end.
+All tasks are about a small program that you haven't seen before. Read how it works first. You can open this page again in every task.
+
+Each answer can be worked out from what you are told. Don't use AI or look back at the lessons. You see the answers at the end.

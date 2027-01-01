@@ -24,16 +24,30 @@ questions:
       tests/test_tempwatch.py
     answer: 4
     why: "On GitHub, the files in .github/workflows say what starts by itself, and when. The tests folder holds the tests, but a workflow decides which of them run."
+    wrong:
+      2: "It may ask people to run the tests. But it's a text for people, and starts nothing."
+      3: "It lists what the program needs. It doesn't say when something starts."
+      6: "It contains the tests themselves. Something else must start them."
     card: workflows
-  - id: alive
-    scene: "You want to run tempwatch in your workshop for years. You have ten minutes to judge whether someone will still fix it when it breaks."
-    ask: "What tells you most?"
+  - id: two-projects
+    lang: table
+    scene: "Two programs on GitHub can do a job that you will need for years. You couldn't repair either of them yourself. Next year, a change in Windows stops both from working."
+    ask: "Which one is more likely to be repaired, and why?"
+    code: |2
+                       A          B
+      stars            9,200      310
+      last release     2 years    5 months
+      open issues      38         64
+      last answer      19 months  4 days
     options:
-      - "The dates of the last answers to problem reports"
-      - "The number of stars, compared with similar projects"
-      - "The quality of its README and website"
+      - "B, because someone still answers"
+      - "A, because it has far more users"
+      - "A, because fewer problems are open"
     answer: 1
-    why: Stars and a fine website can outlive the people who did the work. Answers from last month show that someone is still there.
+    why: "A repair needs a person who does it. In B, someone answered four days ago. Open issues are normal in a program that people use. What counts is that they get answers."
+    wrong:
+      2: "Stars show how many people once liked it. In 19 months, none of them has answered a question."
+      3: "There may be fewer because people have stopped writing. Look at when the last one got an answer."
     card: alive
   - id: pinned
     scene: "This is that other program's dependency list. Suppose the newest versions are now pyserial 3.7 and paho-mqtt 2.2."
@@ -49,25 +63,32 @@ questions:
       - "pyserial 3.5 and paho-mqtt 1.6.1"
     answer: 1
     why: "Two equals signs mean exactly this version. The other sign means this version or any newer one, and Python's installer normally takes the newest."
+    wrong:
+      2: "Look at the two signs again. One of them allows newer versions, and the other doesn't."
+      3: "`>=3.5` allows 3.5, but the installer takes the newest version that is allowed."
     card: pinned
-  - id: old-readme
-    scene: "An agent gives you a tour of another project, which you would like to use on an old PC. It says: \"The README promises that Python 3.9 is enough. But config.py, line 3, uses tomllib, and that came with Python 3.11.\""
-    ask: "What do you do?"
+  - id: old-python
+    scene: "You want to use another project on an old PC that has Python 3.9. Its README says that this is enough. An agent has read the whole project, and it reports: \"The first lines of config.py load a part of Python named tomllib. Python has had tomllib only since version 3.11.\" config.py is read each time the program starts."
+    ask: "What happens when you start the program on the old PC?"
     options:
-      - "Look at that line, and tell the project"
-      - "Trust the README, because the authors know their program best"
-      - "Ask another AI which of the two is right"
+      - "It stops at once with an error"
+      - "It runs, as the README promises"
+      - "It runs until you change a setting"
     answer: 1
-    why: "The agent compared two places that people rarely read together, and it named the line, so you can see it for yourself. The computer runs the code, and not the README. A report like this is a useful first contribution."
+    why: "The computer follows the code, and not the README. Python 3.9 can't find tomllib, so the start ends there. The README was probably right once, and nobody updated it. An agent notices this easily, because it reads both. Tell the owners, with the file and the line. That's a useful first contribution."
+    wrong:
+      2: "A README is a text that a person wrote, perhaps years ago. The computer never reads it."
+      3: "config.py is read at every start, and not only when a setting changes."
     card: quote-lines
   - id: own-words
     kind: explain
-    ask: "You found a program on GitHub that could run part of your workshop. What do you look at before you depend on it?"
-    model: Whether someone still answers issues, which licence it has, what it depends on, whether it has tests that run by themselves, and whether others report the problem I would have. Then I try it on something that doesn't matter.
+    scene: "A friend wants to let a program from GitHub water the garden for three weeks, while nobody is at home. \"It has 9,000 stars,\" your friend says, \"so it must be good.\""
+    ask: "What should your friend look at before the holiday, and why?"
+    model: "Look at whether someone still answers problems, because stars don't repair anything. Look at what it needs, and whether those versions are fixed, so that an update doesn't change it while you're away. Then let it run for a week while you are at home, and see what it does when the network is gone."
     points:
-      - "Whether someone still answers"
-      - "Its licence"
-      - "What it depends on, or whether it is tested"
+      - "Whether someone still looks after it, and not only the stars"
+      - "What it depends on, or how it is tested"
+      - "A trial while someone is at home"
     card: alive
 cards:
   - id: workflows
@@ -114,7 +135,7 @@ Think of a machine you have never seen. You look for the nameplate, the manual, 
 
 ## Is anyone still there?
 
-[[ask:alive]]
+[[ask:two-projects]]
 
 ## What it stands on
 
@@ -142,7 +163,7 @@ Read this project before you answer. Tell me:
 Give the file and line for every claim. If you haven't opened a file, say so.
 ```
 
-[[ask:old-readme]]
+[[ask:old-python]]
 
 ## Say it yourself
 

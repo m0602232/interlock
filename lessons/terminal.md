@@ -18,6 +18,9 @@ questions:
       - "A folder on a website named machine"
     answer: 1
     why: The part between the colon and the dollar sign is the current folder. The ~ sign means your home folder.
+    wrong:
+      2: "pc is the name of the computer. It comes after the @ sign."
+      3: "Everything in this line is on Sam's own computer."
     card: tilde
   - id: not-found
     ask: "Sam still wants to read the file. What is the most useful next command?"
@@ -27,6 +30,9 @@ questions:
       - "A command that reinstalls LinuxCNC"
     answer: 2
     why: The file isn't in this folder under that name. ls shows what is really here. Admin rights can't read a file that doesn't exist.
+    wrong:
+      1: "The message says that the file isn't there. An administrator can't read it either."
+      3: "LinuxCNC isn't involved. The terminal only looked for a file."
     card: no-such-file
   - id: read-error
     ask: "Where should they look for the mistake?"
@@ -36,6 +42,9 @@ questions:
       - In a file named output
     answer: 1
     why: The message gives the file, then the line number, then the problem. The pin is called out, not output.
+    wrong:
+      2: "Then the message wouldn't name a line in your file."
+      3: "output is part of a pin's name here, and not a file."
     card: error-parts
   - id: reset-config
     ask: "One of your machine setups no longer works. A forum post suggests the command above to \"reset\" your settings. Do you run it?"

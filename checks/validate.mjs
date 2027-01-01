@@ -27,7 +27,7 @@ for (const path of listed) {
   if (ids.has(l.id)) say(`id "${l.id}" is already used by ${ids.get(l.id)}`);
   ids.set(l.id, path);
   if (l.example && !exampleIds.includes(l.example)) say(`example "${l.example}" doesn't exist in examples/`);
-  if (l.example && !l.scene) say('has an example but no "scene": say what has happened and what the learner wants');
+  if (l.example && !check && !l.scene) say('has an example but no "scene": say what has happened and what the learner wants');
   if (!check && !l.example) for (const id of exampleIds) if (readFileSync(path, 'utf8').includes(id)) say(`mentions ${id} without introducing it. Add "example: ${id}" at the top`);
   if (!l.screens.length) say('has no text. Start each screen with "## Heading"');
   if (lesson) for (const g of ['machine', 'sensor', 'tool']) if (!l.yours?.[g]) say(`"yours" has no line for "${g}"`);
@@ -52,13 +52,17 @@ for (const path of listed) {
       if (!q.why) say(`${at} has no "why"`);
     }
     if (check && !q.scene) say(`${at} needs a "scene". In a check people have read nothing before it, so say what the program is for and what has happened`);
-    if (check && q.code && q.lang !== 'words' && !(q.read?.length)) say(`${at} shows code, so it needs "read", a list of what its parts mean`);
+    if (check && q.code && !['words', 'table'].includes(q.lang) && !(q.read?.length)) say(`${at} shows code, so it needs "read", a list of what its parts mean`);
+    if (q.options && !mission) for (let k = 1; k <= q.options.length; k++) if (k !== q.answer && !q.wrong?.[k]) say(`${at}: say in "wrong" why somebody might choose option ${k}, and what they overlooked`);
+    if (/^(So )?[Ww]hat (do|should) you (do|ask|look at|assume)( [a-z]+)?( [a-z]+)?\?/.test(q.ask ?? '') && q.options) say(`${at} asks for good advice, so people can guess what you want to hear. Ask what happens, and let them work it out`);
+    if (q.lang === 'table') for (const t of q.code.split('\n')) if (t.length > 39) say(`${at}: a table line is too wide for a phone (${t.length} characters, at most 39): ${t}`);
     if (/\bfor \w in\b/.test(q.code ?? '')) say(`${at}: give the loop variable a real name instead of one letter`);
     if (q.card && !l.cards.some(c => c.id === q.card)) say(`${at} points to the card "${q.card}", which doesn't exist`);
     if (l.adaptive && !(q.level >= 1 && q.level <= 2 && q.lesson)) say(`${at} needs a "level", 1 or 2, and a "lesson"`);
     if (/\b(the )?(first|second|third|last) (one|option|answer)\b/i.test(q.why ?? '') && q.options) say(`${at}: "why" points to an option by its place, but the app shuffles them`);
     if (q.lesson && !lessonPaths.some(p => p.endsWith(`/${q.lesson}.md`))) say(`${at} points to the lesson "${q.lesson}", which doesn't exist`);
   }
+  if (check && index.phases[0].final.concat(index.phases[0].start).includes(path) && !l.example) say('needs an "example": one program that all its tasks are about');
   if (l.adaptive) {
     const own = index.phases.find(p => p.start === path).lessons.map(p => parseLesson(readFileSync(p, 'utf8')).id);
     for (const id of own) for (const level of [1, 2]) if (l.questions.filter(q => q.lesson === id && q.level === level).length !== 1) say(`needs exactly one task of level ${level} for the lesson "${id}"`);

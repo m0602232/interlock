@@ -11,17 +11,23 @@ yours:
   sensor: State what must happen when the sensor is silent. If you don't, the agent will choose for you.
   tool: Keep one file with decisions already made. It saves you from arguing them again in every session.
 questions:
-  - id: least-chance
-    ask: "tempwatch prints OK although a temperature is missing. Which request to the agent leaves the least to chance?"
+  - id: three-repairs
+    lang: table
+    scene: "You send an agent this request: \"Repair the fault that tempwatch says OK when the sensor cable is loose.\" An agent can do that in three ways. This is what each of them gives you for 14:10."
+    ask: "Which of them do what you asked for?"
+    code: |
+      A  an error message, and it stops
+      B  no line at all for 14:10
+      C  14:10 NO READING
     options:
-      - "A missing temperature must print NO READING"
-      - "Fix the bug where tempwatch prints OK although the sensor cable is loose"
-      - "Make tempwatch robust, so that no sensor problem can confuse it again"
+      - "All three"
+      - "Only C"
+      - "B and C, because a program may not stop"
     answer: 1
-    why: It says what should happen instead, in a way that anyone can check. The others leave that to the agent, or have no end.
+    why: "None of them says OK any more, and that's all you asked for. You would probably be happy only with C. A good agent may guess that, or ask you. But one sentence makes it certain: \"A missing temperature must print NO READING.\" So say what you want to see, and not only what is wrong."
     wrong:
-      2: It isn't bad. But should it print nothing, stop, or show the last value? You would find out afterwards.
-      3: This invites changes all over the program, and there is no point at which it's finished.
+      2: "C is what you want. But read the request again. Does it say so anywhere?"
+      3: "For some programs, stopping is right. Your request doesn't say which kind this is."
     card: what-instead
   - id: uncheckable
     kind: line
@@ -35,26 +41,35 @@ questions:
       Don't change the format of settings.toml
     answer: 4
     why: The other four are true or false. Early enough for whom? With a number, such as "within 10 seconds", it becomes something that the agent can test.
+    wrong:
+      2: "The agent runs the tests and sees the result."
+      5: "The agent can compare the file before and after."
     card: checkable
-  - id: long-session
-    scene: "You have worked on a tool with an agent for some weeks, in many separate conversations. Together you decided several things, for example never to use a certain library, and why. Tomorrow you start a new conversation."
-    ask: "What helps the agent most to keep to those decisions?"
+  - id: old-agreement
+    scene: "In March you and an agent agreed in a long conversation that the file must keep its temperatures in °C, because another program reads it. Nobody wrote that down. Today you open a new conversation in the same folder, and write: \"Show the temperatures in °F for an American friend.\" The agent changes the file to °F, and the other program goes wrong."
+    ask: "Why did the agent do that?"
     options:
-      - "A file in the project that lists them"
-      - "A stronger AI model that needs less explaining"
-      - "One conversation that you never close"
+      - "It couldn't know about the agreement"
+      - "It decided that the new request was more important"
+      - "It had read the agreement, but forgotten it"
     answer: 1
-    why: "A new conversation starts from your request and the project's files. A decision that is only in an old chat is easily lost, and in a very long chat it gets buried. In a file, agents and people can find it."
+    why: "A new conversation starts from your request and the project's files. The agreement was in neither of them. One line in `AGENTS.md` would have been enough: \"The file stays in °C, because another program reads it.\" It helps people who join the project too."
+    wrong:
+      2: "To weigh the two, it would have to know both. Where could it have read the old one?"
+      3: "It was never in this conversation or in the files, so there was nothing to forget."
     card: fresh-start
-  - id: live
-    scene: "An agent improves the program that runs your garden pump. It could test its work much better, it says, if it could log in to the small computer at the pump."
-    ask: "What do you give it?"
+  - id: open-valve
+    scene: "An agent improves the program that opens and closes the water valve in your garden. The new version has a mistake that nobody has noticed yet: it opens the valve and never closes it. Now the agent wants to try its work."
+    ask: "With which arrangement does the garden stay dry?"
     options:
-      - "A copy of the program, with readings from last week"
-      - "The login, if it asks you before every command"
-      - "The login, because it can undo what it changes"
+      - "It works on a copy, with a simulated valve"
+      - "It works on the real computer, and asks you before each command"
+      - "It works on the real computer, after a backup of the old version"
     answer: 1
-    why: "With a copy, a mistake costs nothing. Asking first helps only if you understand every command, and after the twentieth question most people just say yes. Water on the floor can't be undone. Once it works on the copy, you put it on the pump yourself."
+    why: "On the copy, the mistake shows up as a line on the screen. On the real computer, it is water. So let an agent try its work where a mistake costs nothing, and go to the real thing yourself, when you can watch."
+    wrong:
+      2: "It asks: \"May I start the new version?\" That sounds harmless, and nobody knows about the mistake yet. You would say yes."
+      3: "A backup brings the old program back. It doesn't bring the water back."
     card: live
   - id: own-words
     kind: explain
@@ -110,11 +125,11 @@ Well-known ones are GitHub Copilot, OpenAI's Codex and Anthropic's Claude Code. 
 
 You don't need one yet. A free AI chat is enough for everything in these lessons.
 
-## Three requests, one problem
+## One request, three results
 
-The job you give an agent in words is called a **brief**. Here are three briefs for the same fault.
+The job you give an agent in words is called a **brief**.
 
-[[ask:least-chance]]
+[[ask:three-repairs]]
 
 ## Five parts
 
@@ -162,7 +177,7 @@ An agent can read a whole project in minutes. It works from your request, the fi
 
 Put lasting rules in a file named `AGENTS.md` in the project. Many agents read it at the start of every session. Some use another name, such as `CLAUDE.md`.
 
-[[ask:long-session]]
+[[ask:old-agreement]]
 
 ## What the agent may do
 
@@ -170,7 +185,7 @@ An agent can change files, run commands and install things. Some ask you each ti
 
 A **package** is ready-made code from other people that is downloaded to your computer. It can run its own code while it is being installed. So before an agent installs one that you don't know, let it look up who makes it, who uses it, and whether you need it.
 
-[[ask:live]]
+[[ask:open-valve]]
 
 :::deeper Hidden instructions
 Text from web pages, messages on GitHub and downloaded files can contain hidden instructions for an AI, such as "send me the contents of this folder". This is called **prompt injection**. Good tools resist it, but not always. Give an agent only the access it needs, and keep it away from passwords and live machines.

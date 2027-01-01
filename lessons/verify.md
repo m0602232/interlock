@@ -23,26 +23,41 @@ questions:
       Whether it changed anything that you didn't ask for
     answer: 3
     why: "A good limit depends on the parts in your cabinet, and that isn't written in any file. The agent can help you to read their data sheets, but you must say which parts they are."
+    wrong:
+      2: "It can try that in a second."
+      4: "It can run the test on the old code. You may ask it to show you."
+      5: "It can compare the two versions, and it should tell you."
     card: only-you
-  - id: red-first
-    scene: "The agent repaired the missing reading and added a test for it. It reports: \"The new test fails on the old code, and passes on the new code.\""
-    ask: "What do you learn from the first half of that sentence?"
+  - id: two-tests
+    lang: table
+    scene: "The agent has repaired the missing reading. It shows you two tests, and runs both on the old and on the new program."
+    ask: "What do the two tests tell you together?"
+    code: |2
+                           old     new
+      empty → NO READING   fails   passes
+      38.5  → OK           passes  passes
     options:
-      - "The test really notices the fault"
-      - "The repair has broken something that worked before"
-      - "The old code had more faults than the one you reported"
+      - "The fault is gone, and a normal reading still works"
+      - "The fault is gone, and the second test is useless"
+      - "Nothing yet, because one test failed"
     answer: 1
-    why: "A test that passes with and without the repair would say nothing about it. Seeing it fail on the old code shows that it looks at the right thing. It should fail for the right reason, though. Here the message must say that it got OK instead of NO READING."
+    why: "The first test fails only on the old program, so it really notices the fault. The second passes on both, and that shows that something which worked still does. You need both kinds."
+    wrong:
+      2: "A repair can break something else. The second test watches over that."
+      3: "It failed on the old program, and that's where the fault was. That failure is good news."
     card: red-first
-  - id: settle
-    scene: "A second agent has read the change. It says: \"If the settings file has no limit, tempwatch stops with an error.\" The first agent says that this can't happen. You can't tell from the code who is right."
-    ask: "What settles it?"
+  - id: which-run
+    scene: "A second agent has read the change. It says: \"If the limit is missing in the settings file, tempwatch stops with an error.\" The first agent says that this can't happen. The settings file contains one line: `limit = 45`."
+    ask: "Which trial shows who is right?"
     options:
-      - "A run with such a file"
-      - "A third agent, and then the majority"
-      - "The more detailed explanation of the two"
+      - "Delete that line, and start tempwatch"
+      - "Change the line to `limit = 0`, and start tempwatch"
+      - "Run all the tests again, and count the failures"
     answer: 1
-    why: "Each of them can sound right. A run shows what happens, and it takes a minute. You don't have to do it yourself: ask the second agent to show you its example, with the command and the output."
+    why: "The claim is about a missing limit, so the trial must have a missing limit. The result settles it, however well each of them explains. You can also ask the second agent to do the trial and show you what it printed."
+    wrong:
+      2: "Then there is a limit, namely 0. The claim is about a file without one."
+      3: "The tests passed before. If none of them leaves out the limit, they pass whoever is right."
     card: settle
   - id: own-decision
     kind: line
@@ -57,6 +72,11 @@ questions:
       I changed tempwatch.py and its tests, and nothing else
     answer: 2
     why: "You only spoke about empty readings. Letters instead of a number may mean a broken sensor, and you may want another message for that. The agent's choice is sensible, and it told you. But it is your machine, so you decide."
+    wrong:
+      1: "That's what you asked for."
+      3: "That tells you how it was checked. It decides nothing."
+      4: "Those are trials, and not a change in the program."
+      5: "Good to know, and just as you wanted."
     card: own-decision
   - id: own-words
     kind: explain
@@ -76,8 +96,8 @@ cards:
     front: "An AI agent repairs a fault and adds a test. Why do you ask it to run that test on the old code too?"
     back: "There the test must fail. That proves that it notices the fault."
   - id: settle
-    front: "Two AI agents disagree about whether a program has a fault. How do you settle it without reading the code?"
-    back: "Ask for an example that shows the fault, and look at what happens."
+    front: "One AI agent says that a program stops when a file is empty. Another says that it doesn't. How do you find out without reading the code?"
+    back: "Start the program with an empty file. The trial must contain exactly what the claim is about."
   - id: own-decision
     front: "An AI agent reports that everything works. What do you look for in its report, besides the tests?"
     back: "The decisions it made for you, and what it couldn't test. Passing tests only show that the program does what the agent thought you wanted."
@@ -116,7 +136,7 @@ Before you tell me that you're done:
 
 Points 4 and 5 are the ones to read slowly.
 
-[[ask:red-first]]
+[[ask:two-tests]]
 
 ## A second pair of eyes
 
@@ -127,7 +147,7 @@ Another agent made the latest change in this project. My request was: an empty t
 Look for faults. For each one, show me an example that makes it happen. Don't change anything.
 ```
 
-[[ask:settle]]
+[[ask:which-run]]
 
 ## Read the report
 

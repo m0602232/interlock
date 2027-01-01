@@ -9,23 +9,31 @@ yours:
   sensor: Your sensor reader will be one more process beside the others. If it crashes, motion should not.
   tool: Your tool will be its own process that talks to LinuxCNC, not a change inside it.
 questions:
-  - id: one-or-many
-    ask: You start LinuxCNC and one window opens. What is running?
+  - id: four-names
+    scene: "You start the LinuxCNC simulator, and one window opens. Then you let the PC list the programs that are running. Before the start, none of these four was in the list: axis, milltask, io and rtapi_app."
+    ask: "What explains the four names?"
     options:
-      - One program, the one in the window
-      - Several programs working together
-      - Nothing yet, until you press Start
-    answer: 2
-    why: The window is only the part you can see. Several other programs start with it.
+      - "LinuxCNC consists of several programs"
+      - "LinuxCNC was started four times by mistake"
+      - "They belong to the PC, and not to LinuxCNC"
+    answer: 1
+    why: "The window is only the part that you see. The others start with it and do their work in the background."
+    wrong:
+      2: "Then the same name would appear four times."
+      3: "They weren't there before you started LinuxCNC."
     card: process
   - id: frozen-window
-    ask: The machine is cutting and the LinuxCNC window freezes. What should you assume?
+    scene: "The machine is cutting, and the LinuxCNC window freezes."
+    ask: "Which of the four programs has a problem for certain?"
     options:
-      - The machine has stopped too
-      - The machine may still be moving
-      - The computer has switched itself off
-    answer: 2
-    why: The window and the motion control are separate processes. One can freeze while the other carries on. Use the physical emergency stop, not the mouse.
+      - "Only axis"
+      - "axis and milltask"
+      - "All four"
+    answer: 1
+    why: "axis draws the window, and the window is all that you can see. The others may be working as usual, so the machine may still be moving. Don't use the mouse. Use the physical emergency stop."
+    wrong:
+      2: "milltask may be fine. A frozen window can't tell you."
+      3: "If rtapi_app had stopped, the machine would stand still. From the window you can't see that."
     card: frozen
   - id: where-to-look
     scene: "Your machine has the LinuxCNC window, and also a separate box with real buttons. The Home button in the window does nothing. The Home button on the box works."
@@ -36,6 +44,9 @@ questions:
       - The motion control program
     answer: 1
     why: Homing itself works, so motors and motion control are fine. Only the path through the window is broken.
+    wrong:
+      2: "The button on the box makes the motors move, so the wiring works."
+      3: "Motion control did its job when the other button asked for it."
     card: narrow
   - id: own-words
     kind: explain
@@ -64,7 +75,7 @@ LinuxCNC is a program that turns a PC into the control of a CNC machine. You cli
 
 Guess before you read on. Being wrong here costs nothing and helps you remember.
 
-[[ask:one-or-many]]
+[[ask:four-names]]
 
 ## What really starts
 

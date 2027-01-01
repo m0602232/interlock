@@ -1,5 +1,10 @@
 {
-  "examples": ["examples/tempwatch.md"],
+  "examples": [
+    "examples/tempwatch.md",
+    "examples/frostguard.md",
+    "examples/pumpguard.md",
+    "examples/airguard.md"
+  ],
   "phases": [
     {
       "id": "join",

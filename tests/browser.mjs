@@ -32,9 +32,12 @@ async function takeCheck(id, choose, { before = [2, 1], sure = true } = {}) {
   const c = checkFile[id], seen = [];
   await snap(`${id}-intro`);
   if (c.before) { for (const b of before) await page.click(`[data-b="${b}"]`); } else await page.click('.next');
+  // The program is introduced before the first task, and stays one tap away in each of them
+  if (/^Meet/.test(await page.textContent('h1'))) { assert.equal(await page.locator('.flow li').count(), 3); await snap(`${id}-meet`); await page.click('.next'); }
   while (/^Task/.test(await page.textContent('h1'))) {
     const shown = ((await page.locator('.situation').allTextContents()).join('') + await page.textContent('.ask h3')).replace(/\W/g, ''), q = c.questions.find(x => ((x.scene ?? '') + x.ask).replace(/\W/g, '') === shown);
     assert.ok(q, `question not recognised: ${shown}`); assert.ok(!seen.includes(q.id)); seen.push(q.id);
+    if (c.example) { await page.click('.again summary'); assert.ok(await page.locator('.again .flow').isVisible()); await page.click('.again summary'); }
     await snap(`${id}-${q.id}`);
     const k = choose(q);
     await page.click(`[data-k="${k}"]`);
@@ -58,14 +61,14 @@ try {
   assert.match(await page.textContent('h1'), /lesson one/); await toHome(); assert.equal(await lit(), 0);
   // Somebody good at logic who has never used GitHub still gets the GitHub lesson
   const noGit = await takeCheck('join-start', correct, { before: [1, 0] });
-  assert.ok(!noGit.includes('split') && !noGit.includes('new-test')); assert.match(await page.textContent('h1'), /3 lessons$/); assert.match(await page.textContent('.body'), /They are on your list/); await snap('start-nogit');
+  assert.ok(!noGit.includes('same-pr') && !noGit.includes('passes-twice')); assert.match(await page.textContent('h1'), /3 lessons$/); assert.match(await page.textContent('.body'), /They are on your list/); await snap('start-nogit');
   await toHome(); assert.equal(await lit(), 3); assert.match(await page.textContent('.go'), /How a change gets accepted/);
   // An experienced person has to solve two tasks on every lesson
   assert.equal((await takeCheck('join-start', correct)).length, 12); assert.match(await page.textContent('h1'), /0 lessons/); await snap('start-ahead');
   await page.click('.next'); await page.click('[data-goal=machine]'); await snap('me');
   // A skipped lesson comes back when its task goes wrong later
-  await takeCheck('join-final-a', q => (q.id === 'same-branch' ? wrongOne(q) : correct(q)));
-  assert.equal(await page.textContent('h1'), '4 of 5'); assert.match(await page.textContent('.body'), /Worth reading again: "How a change/); await snap('final-again');
+  await takeCheck('join-final-a', q => (q.id === 'both-changes' ? wrongOne(q) : correct(q)));
+  assert.equal(await page.textContent('h1'), '4 of 5'); assert.match(await page.textContent('.body'), /Worth reading again: "How a change/); assert.match(await page.textContent('.body'), /You chose:.*The answer:/s); await snap('final-again');
   await toHome(); assert.equal(await lit(), 5);
   await page.evaluate(() => { const s = JSON.parse(localStorage['interlock-progress']); delete s.checks['join-final-a']; localStorage['interlock-progress'] = JSON.stringify(s); }); await page.reload();
   // LinuxCNC can't be skipped by logic alone

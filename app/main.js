@@ -194,13 +194,13 @@ function finish(l) {
 // What the example program is: in full on a lesson's first screen, folded on the others.
 function exampleCard(ex, scene, again) {
   const card = el('<section class="example"></section>');
-  card.append(el(`<h2>The example: ${esc(ex.title)}</h2>`), ...ex.screens.flatMap(s => s.parts.map(p => prose(p.text))),
+  card.append(el(`<h2>${scene ? 'The example' : 'The program'}: ${esc(ex.title)}</h2>`), ...ex.screens.flatMap(s => s.parts.map(p => prose(p.text))),
     el(`<ol class="flow">${ex.flow.map(f => `<li><span>${esc(f.name)}</span><pre><code>${esc(f.text.trimEnd())}</code></pre></li>`).join('')}</ol>`));
   if (scene) card.append(el(`<div class="scene"><b>${again ? 'How this lesson began' : 'Right now'}</b><p>${inline(scene)}</p></div>`));
   return card;
 }
 function exampleAgain(ex, scene) {
-  const d = el(`<details class="more again"><summary>What is ${esc(ex.title)}, and how did this begin?</summary></details>`);
+  const d = el(`<details class="more again"><summary>${scene ? `What is ${esc(ex.title)}, and how did this begin?` : `How ${esc(ex.title)} works`}</summary></details>`);
   d.append(exampleCard(ex, scene, true));
   return d;
 }
@@ -263,6 +263,7 @@ function question(l, q, answered) {
   return box;
 }
 
+const answerText = (q, n) => q.kind === 'line' ? (q.lang === 'words' ? esc(q.code.split('\n')[n - 1].trim()) : `<code>${esc(q.code.split('\n')[n - 1].trim())}</code>`) : inline(String(q.options[n - 1]));
 const isRight = (q, pick) => [q.answer].flat().includes(pick);
 const situation = q => q.scene ? `<p class="situation">${inline(q.scene)}</p>` : '';
 // What the parts of the code mean, for people who don't know the language
@@ -311,7 +312,7 @@ function explain(key, q, card, answered) {
 function checkView(c) {
   const ph = phaseOf(c), i = ph.final.indexOf(c.path);
   if (i >= 0 && finalState(i) !== 'open') return home();
-  const asked = []; // { q, pick, sure }
+  const asked = [], ex = examples[c.example]; // { q, pick, sure }
   let fresh = [];   // lessons you said are new to you
   const facts = () => asked.map(a => ({ id: a.q.id, level: a.q.level, lesson: a.q.lesson, ok: isRight(a.q, a.pick), sure: a.sure }));
   const intro = el(`<article class="lesson"><header class="field"><div class="wrap narrow"><p>${esc(ph.title)}</p><h1>${esc(c.screens[0].title)}</h1></div></header><div class="wrap narrow body"></div>
@@ -321,7 +322,7 @@ function checkView(c) {
     // What you have done so far, one question after another
     const ask = n => {
       const b = c.before[n];
-      if (!b) return step();
+      if (!b) return meet();
       const box = el(`<section class="ask"><h3>${inline(b.ask)}</h3><div class="options">${b.options.map((o, k) => `<button type="button" data-b="${k}">${inline(o.text)}</button>`).join('')}</div></section>`);
       box.onclick = e => {
         const o = b.options[e.target.closest('[data-b]')?.dataset.b];
@@ -335,8 +336,18 @@ function checkView(c) {
   } else {
     const b = el('<button type="button" class="next">Begin</button>');
     b.onclick = step; intro.querySelector('nav').append(b);
+    if (ex) intro.querySelector('.body').append(exampleCard(ex));
   }
   show(intro);
+
+  // The program that all tasks are about, before the first task
+  function meet() {
+    if (!ex || !rules.nextTask(c.questions, [], fresh)) return step();
+    const page = el(`<article class="lesson"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><h1>Meet ${esc(ex.title)}</h1></div></header><div class="wrap narrow body"><p>All tasks are about this program. You can open this page again in each of them.</p></div><nav class="wrap narrow steps"><a class="back" href="#home">Not now</a><button type="button" class="next">First task</button></nav></article>`);
+    page.querySelector('.body').append(exampleCard(ex));
+    page.querySelector('.next').onclick = step;
+    show(page);
+  }
 
   function step() {
     const q = c.adaptive ? rules.nextTask(c.questions, facts(), fresh) : c.questions[asked.length];
@@ -345,6 +356,7 @@ function checkView(c) {
     const seen = c.adaptive ? new Set([...fresh, ...asked.map(a => a.q.lesson), q.lesson]).size / lessons(ph).length : k / total;
     const page = el(`<article class="lesson"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><div class="bar"><i style="width:${seen * 100}%"></i></div><h1>Task ${k}${c.adaptive ? '' : ` of ${total}`}</h1></div></header>
       <div class="wrap narrow body"><section class="ask">${situation(q)}<h3>${inline(q.ask)}</h3></section></div></article>`);
+    if (ex) page.querySelector('.body').prepend(exampleAgain(ex));
     const box = page.querySelector('.ask'), unsure = '<button type="button" data-k="0" class="unsure">Not sure</button>';
     if (q.kind === 'line') box.append(el(lines(q)), legend(q), el(`<div class="options">${unsure}</div>`));
     else {
@@ -390,12 +402,11 @@ function checkView(c) {
         : `${first ? `A week ago you had ${first.score} of ${first.of}. ` : ''}This shows what you still recognise after a week. The missions show what you can do.`];
     const goal = s.prefs.goal || s.prefs.own;
     const go = again.length ? [`#lesson-${again[0]}`, file[again[0]].title] : !c.adaptive ? ['#missions', 'Missions'] : !goal ? ['#me', 'Choose your goal'] : next ? [`#lesson-${next.id}`, next.title] : ['#missions', 'Missions'];
-    const shown = a => a.q.kind === 'line' ? `<code>${esc(a.q.code.split('\n')[[a.q.answer].flat().at(-1) - 1].trim())}</code>` : inline(a.q.options[a.q.answer - 1]);
     const page = el(`<article class="lesson end"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><h1>${head}</h1></div></header><div class="wrap narrow body"><p>${esc(text)}</p>
       ${fresh.length && fresh.length < lessons(ph).length ? `<p>${esc(names(fresh))} got no task. ${fresh.length === 1 ? 'It is' : 'They are'} on your list because of what you said about your experience.</p>` : ''}
       ${again.length ? `<p>Worth reading again: ${esc(names(again))}.</p>` : ''}
       <div class="steps"><a class="back" href="#home">Home</a><a class="next" href="${go[0]}">${esc(go[1])}</a></div>${total ? '<h2>Your answers</h2>' : ''}
-      ${asked.map(a => `<section class="ask review">${situation(a.q)}<h3>${inline(a.q.ask)}</h3><p class="${ok(a) ? 'ok' : 'bad'}">${ok(a) ? (c.adaptive && !a.sure ? 'Right, but not sure' : 'Right') : a.pick ? 'Not this time' : 'Not sure'}</p>${ok(a) ? '' : `<p><b>${shown(a)}</b></p>`}<p>${inline(a.q.why)}</p></section>`).join('')}</div></article>`);
+      ${asked.map(a => `<section class="ask review">${situation(a.q)}<h3>${inline(a.q.ask)}</h3><p class="${ok(a) ? 'ok' : 'bad'}">${ok(a) ? (c.adaptive && !a.sure ? 'Right, but not sure' : 'Right') : a.pick ? 'Not this time' : 'Not sure'}</p>${ok(a) ? '' : `${a.pick ? `<p><b>You chose:</b> ${answerText(a.q, a.pick)}</p>` : ''}${a.q.wrong?.[a.pick] ? `<p>${inline(a.q.wrong[a.pick])}</p>` : ''}`}<p><b>${ok(a) ? 'Your answer' : 'The answer'}:</b> ${answerText(a.q, [a.q.answer].flat()[0])}</p><p>${inline(a.q.why)}</p></section>`).join('')}</div></article>`);
     // The explanations talk about the code, so show it again
     page.querySelectorAll('.review').forEach((x, n) => { if (asked[n].q.code) x.querySelector('h3').after(codeOf(asked[n].q)); });
     show(page);

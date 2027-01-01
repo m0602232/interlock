@@ -18,6 +18,9 @@ questions:
       - FALSE, TRUE, TRUE
     answer: 1
     why: AND gives TRUE only while both inputs are TRUE. Open the door and the permission goes away at once.
+    wrong:
+      2: "The start request alone isn't enough. AND needs both."
+      3: "Follow the last step: the door is open again. Are both inputs still TRUE?"
     card: and-or
   - id: or-fix
     ask: "You try it, and the spindle starts. Do you keep the change?"
@@ -39,6 +42,9 @@ questions:
       - The door switch is broken
     answer: 1
     why: loadrt creates the gate and net connects it. Without addf it is never run in the loop, so its output never changes.
+    wrong:
+      2: "Then `net` would complain that the pin doesn't exist."
+      3: "Both inputs are TRUE, so the switch has done its part."
     card: addf
   - id: reclose
     ask: "The start request stays TRUE the whole time. The door opens, and then someone closes it. What does this circuit do?"
@@ -48,6 +54,9 @@ questions:
       - "It stays off until the circuit is loaded again"
     answer: 2
     why: This circuit has no memory. A real design normally needs a deliberate reset or a fresh start command.
+    wrong:
+      1: "It would need to remember that the door was open. Nothing in this circuit remembers anything."
+      3: "Nothing switches the circuit off. It works out its answer again and again."
     card: restart
   - id: own-words
     kind: explain

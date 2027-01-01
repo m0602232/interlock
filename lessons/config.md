@@ -18,6 +18,9 @@ questions:
       - "About 100 mm per second, because it converts the number"
     answer: 2
     why: "The number 4 stays 4, but now it means millimetres. The travel limits shrink in the same way. A real machine has one more number to change: SCALE, the motor steps per unit. If you forget it, the machine moves the wrong distance."
+    wrong:
+      1: "The unit comes from the line that was changed."
+      3: "LinuxCNC takes the number as it is, and converts nothing."
     card: units
   - id: which-file
     ask: "You add a switch that tells LinuxCNC whether the machine's door is closed. In which file do you connect it?"
@@ -27,6 +30,9 @@ questions:
       - In LinuxCNC's own source code
     answer: 1
     why: HAL files describe what is connected to what. G-code describes one job, and the source code is shared by every machine.
+    wrong:
+      2: "G-code is for one job. The door belongs to the machine, whatever it makes."
+      3: "You would have to change LinuxCNC itself for every machine. HAL exists so that you don't."
     card: three-files
   - id: too-much
     scene: "You want the speed slider in the window to go higher. Another LinuxCNC user sends you these two changes from their own machine."

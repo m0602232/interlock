@@ -19,6 +19,9 @@ questions:
       - "47.2, the value from the row before"
     answer: 1
     why: "An empty text can't become a number, so to_number gives 0.0. Zero is not above 45, so tempwatch prints OK. It is calm because it has lost its sensor."
+    wrong:
+      2: "Look at the loop: it does the same for every row, also for this one."
+      3: "Nothing in this code remembers the row before. Look at what `except` hands back."
     card: missing
   - id: where
     kind: line
@@ -32,12 +35,16 @@ questions:
               return 0.0
     answer: 5
     why: The except part runs when the conversion fails. Someone wanted to avoid a crash and picked a number. From here on, nobody can tell a lost sensor from a real zero.
+    wrong:
+      3: "Here plan A is tried. With an empty text it fails, and nothing is handed back from this line."
+      4: "This line only says when plan B is used. What does plan B do?"
     card: except
-  - id: forgets
-    scene: "You should get one message each time the cabinet gets too hot. Instead you get one for every reading above the limit."
-    ask: "What is wrong with the function?"
+  - id: two-messages
+    scene: "Two hot readings come in, one after the other: 47 and then 48. The limit is 45."
+    ask: "How many messages do you get?"
     code: |
-      def should_warn(temperature, limit, already_warned):
+      def should_warn(temperature, limit,
+                      already_warned):
           if temperature <= limit:
               already_warned = False
           elif not already_warned:
@@ -45,11 +52,14 @@ questions:
               return True
           return False
     options:
-      - "It forgets what it has changed"
-      - "The comparison with the limit points the wrong way"
-      - "It returns True before already_warned has been changed"
+      - "Two"
+      - "One"
+      - "None"
     answer: 1
-    why: "The names inside a function belong to the function. It changes its own copy, and the main program never hears of it, so the next call starts with False again. Each line looks right. You only find this by asking who remembers the value."
+    why: "The names inside a function belong to the function. It changes only its own copy of `already_warned`, and the main program never hears of it. So the main program hands over False again with 48, and you get a second message. Each line looks right. You find this by asking who remembers the value."
+    wrong:
+      2: "That was the wish. Look at the second call: which value of `already_warned` does the main program hand over?"
+      3: "47 is above 45, and nobody has been warned yet. Follow these two facts through the lines."
     card: remembers
   - id: own-words
     kind: explain
@@ -148,9 +158,9 @@ Three small words help in the next task. `elif` means "otherwise, if". `not` tur
 
 A new wish: tempwatch should also send a message to your phone, but only **once** each time the cabinet gets too hot. Someone has written a function for that.
 
-The main program sets `already_warned` to False when it starts. It calls the function for every new reading, and sends a message when the answer is True.
+The main program sets `already_warned` to False when it starts. Then it calls the function for every new reading, hands over the temperature, the limit and `already_warned`, and sends a message when the answer is True.
 
-[[ask:forgets]]
+[[ask:two-messages]]
 
 :::simpler
 Follow the value through two hot readings, 47 and then 48:

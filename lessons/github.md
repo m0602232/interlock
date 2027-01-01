@@ -11,15 +11,18 @@ yours:
   sensor: Home Assistant and ESPHome merge many small documentation fixes. They are good places to practise.
   tool: Use branches and pull requests in your own project too. An AI's work then always waits for your review.
 questions:
-  - id: big-feature
-    scene: "Besides the fix, you would like tempwatch to draw graphs, which is a large new feature. The owners don't know you."
-    ask: "What gives it the best chance of being accepted?"
+  - id: small-enough
+    scene: "Besides the repair, you would like tempwatch to draw graphs. You could build that in two weeks of evenings. It needs a large drawing library and makes the program three times as long. Suppose that the owners' rules for contributions say: \"tempwatch must stay small enough to read in ten minutes.\""
+    ask: "You build it, test it well and send it. What is the most likely answer?"
     options:
-      - "Ask first, in an issue, whether they want it"
-      - "Build and test all of it first, so there is something to judge"
-      - "Publish your own version first, and link to it from an issue"
+      - "No, because it isn't what they want tempwatch to be"
+      - "Yes, because it is finished and well tested"
+      - "No, because a stranger may not send new functions"
     answer: 1
-    why: "The people who accept it must also look after it for years. If they don't want the feature, they will refuse it, however well it is built."
+    why: "Your work may be perfect and still be refused. The owners must look after it for years, and they have said what they want. Two sentences in an issue would have told you this before the two weeks."
+    wrong:
+      2: "Tests show that it works. They don't show that the owners want it."
+      3: "Anyone may send a change. What matters is whether it fits the project."
     card: ask-first
   - id: guess-line
     kind: line
@@ -34,26 +37,43 @@ questions:
       I expected a warning that the reading is missing
     answer: 4
     why: "The other lines say what was used, done, seen or expected. This one is a theory, and here it is wrong: the library reads the empty value correctly, and tempwatch then counts it as 0 degrees. A theory is welcome if you mark it as one."
+    wrong:
+      2: "They did that themselves, so they know it."
+      3: "They saw that on the screen."
+      5: "A wish isn't a claim about the cause. It helps the owners to understand you."
     card: report
-  - id: red-check
-    scene: "You sent tempwatch a pull request that corrects one line in its manual. An automatic check turns red, and the failure is in a program file you never touched."
-    ask: "What do you do first?"
+  - id: red-log
+    lang: table
+    scene: "Your pull request corrects one word in tempwatch's manual. The automatic check turns red. This is the end of its log. On the main branch, the same check was green yesterday."
+    ask: "What is the most likely cause?"
+    code: |
+      test_limit ............ passed
+      test_empty ............ passed
+      test_download ......... FAILED
+        example.org did not answer
+        (waited 30 seconds)
     options:
-      - "Read the log of the failed check"
-      - "Fix the other file as well, so that the check can pass"
-      - "Ask for a merge anyway, since the failure isn't yours"
+      - "Another computer on the internet didn't answer"
+      - "Your change has broken the manual"
+      - "Someone has broken the program since yesterday"
     answer: 1
-    why: "The log tells you what failed. Then see whether the main branch fails in the same way. If it does, say so in a comment. An unrelated fix only makes your change harder to review."
+    why: "One test needs a file from another computer, and that one was silent for 30 seconds. Your word in the manual has nothing to do with it. Start the check again, or ask the owners to do so. The log is short to read, and it saves you from repairing something that isn't broken."
+    wrong:
+      2: "The failing test says what it waited for. Does the manual appear there?"
+      3: "A fault in the program would show as a wrong result. Here the test never got that far."
     card: red-check
-  - id: undo
-    scene: "A change to tempwatch was merged yesterday, and others already have it. It turns out to be wrong."
-    ask: "What is the normal way back?"
+  - id: comes-back
+    scene: "Yesterday a bad change was merged into tempwatch. This morning Anna copied the main branch to her PC, and the bad change came with it. At noon the owner removes it from the history of the main branch, as if it had never been there. In the evening Anna sends her own work from her copy, and the owner merges it."
+    ask: "What does the main branch contain now?"
     options:
-      - "Add a new commit that takes the change back"
-      - "Remove the commit, as if it had never been there"
-      - "Ask everyone to go back to an older copy"
+      - "Anna's work and the bad change"
+      - "Only Anna's work"
+      - "Only what was there at noon, because Git refuses Anna's copy"
     answer: 1
-    why: "Others already have the change in their copies. If it disappears from the history, their copies no longer fit together with yours. A new commit on top corrects it for everybody, and anyone can see later what happened."
+    why: "Anna's copy still contains the bad change, and a merge brings in everything that is missing in the main branch. So you don't remove what others already have. You add a new commit that undoes it. Anna gets that commit too, and the change stays away."
+    wrong:
+      2: "Her branch also carries what she copied in the morning."
+      3: "Git has no reason to refuse. To Git, the bad change is one more commit that the main branch doesn't have."
     card: undo
   - id: own-words
     kind: explain
@@ -92,7 +112,7 @@ tempwatch is shared on the website **GitHub**, like thousands of other programs.
 
 An **issue** is a public message on a project's page, about a problem or an idea.
 
-[[ask:big-feature]]
+[[ask:small-enough]]
 
 ## The path of a change
 
@@ -135,7 +155,7 @@ Before anyone fixes the fault, they must understand it. tempwatch uses a **libra
 
 Many projects test every pull request automatically. Green means passed, red means failed. Each check keeps a **log**, which is the text it printed while it ran. Red is normal, and it isn't a judgement of you.
 
-[[ask:red-check]]
+[[ask:red-log]]
 
 :::deeper Which of 60 changes broke it?
 Something broke between two versions, with 60 commits between them? `git bisect` finds the commit that broke it. It picks the middle one, you test it, and it drops the half that can't be guilty. About six tests are enough. An AI agent can run this for you, if you give it a command that fails when the fault is there.
@@ -147,7 +167,7 @@ Git can bring back every version of a file that you have committed. So commit fi
 
 It can't bring back what was never committed, and it can't undo what a command did elsewhere, such as a sent e-mail.
 
-[[ask:undo]]
+[[ask:comes-back]]
 
 :::deeper The three commands
 You can also ask an AI agent for the result in plain words, such as "take back yesterday's commit, and keep the history".
