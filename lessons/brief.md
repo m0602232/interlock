@@ -2,7 +2,7 @@
 id: brief
 title: Give an AI agent a job
 short: Briefing AI
-minutes: 11
+minutes: 12
 example: tempwatch
 scene: "The sensor cable has come loose, so a temperature is missing from the file. tempwatch still says OK, and nobody notices. You want an AI agent to fix this. An agent is an AI that can open files, change them and run commands."
 can: brief an AI agent so that you both know when it is done
@@ -37,14 +37,14 @@ questions:
     why: The other four are true or false. This one is a matter of taste, and it gives permission to change anything.
     card: checkable
   - id: long-session
-    scene: "You have worked with an agent for two hours. It suggests an approach that you rejected earlier. You remind it, and soon it suggests the same again."
-    ask: "What helps most?"
+    scene: "You have worked on a tool with an agent for some weeks, in many separate conversations. Together you decided several things, for example never to use a certain library, and why. Tomorrow you start a new conversation."
+    ask: "What helps the agent most to keep to those decisions?"
     options:
-      - "A new session, with a short list of decisions"
-      - "The same reminder again, but in stronger words"
-      - "A stronger AI model, in the same conversation"
+      - "A file in the project that lists them"
+      - "A stronger AI model that needs less explaining"
+      - "One conversation that you never close"
     answer: 1
-    why: An agent works from the text in front of it. In a long session the decision is buried under everything else. A clean start with the decisions on top works better than repeating yourself.
+    why: "A new conversation starts from your request and the project's files. A decision that is only in an old chat is easily lost, and in a very long chat it gets buried. In a file, every agent finds it, and so do people."
     card: fresh-start
   - id: package
     scene: "You asked an agent to read a sensor through the USB port. It wants to install a package called pyserial-toolkit, which you have never heard of."
@@ -54,7 +54,7 @@ questions:
       - "Allow it, since it is only used inside this project"
       - "Allow it, and remove it later if something goes wrong"
     answer: 1
-    why: "Find out whether it exists, who makes it and why it's needed. AI tools sometimes invent package names, and attackers register such names. A package can run code on your computer while it's being installed, so \"later\" may be too late."
+    why: "Ask the agent who makes it, how many people use it, and whether the job can be done without it. It can look all of that up in a minute. Then you decide. A package can run its own code while it's being installed, and attackers publish ones with trustworthy names. So \"later\" may be too late."
     card: package
   - id: own-words
     kind: explain
@@ -68,17 +68,17 @@ questions:
     card: five-parts
 cards:
   - id: what-instead
-    front: "You tell an AI agent: \"The program shows OK when the sensor is unplugged. Fix it.\" It still has to guess what result you want. What should you add?"
-    back: "What the program must show instead, for example NO READING."
+    front: "You tell an AI agent: \"The program shows OK when the sensor is unplugged. Fix it.\" It can find the cause alone. What can it only guess?"
+    back: "What you want to see instead, for example NO READING."
   - id: checkable
     front: How do you turn "make it more reliable" into something an agent can finish?
     back: Name the cases, such as no reading or no network, and say what must happen in each.
   - id: fresh-start
-    front: An agent keeps returning to an idea you rejected. What do you do?
-    back: Start a new session, with the decisions made so far at the top.
+    front: "You and an AI agent decided never to use a certain library. Where do you keep that decision, and why?"
+    back: "In a file in the project, such as AGENTS.md. Later conversations start from the files, and not from your old chats."
   - id: package
-    front: Why is it risky to let an agent install a package you don't know?
-    back: The name may be invented or hostile, and installing can already run its code.
+    front: "An AI agent wants to install a package you don't know. What do you ask before you say yes?"
+    back: "Who makes it, who uses it, and whether you need it. Installing can already run its code."
   - id: five-parts
     front: "What are the five parts of a good brief for an AI agent?"
     back: Goal, context, limits, what "done" means, and the first step.
@@ -114,6 +114,12 @@ Done means: all old tests pass, and a new test fails on the old code and passes 
 First step: show me the cause and your plan. Wait for my answer before you edit.
 ```
 
+Is something still unclear to you too? Then add this line, and let the agent interview you:
+
+```prompt
+Ask me first about everything that I must decide and that you can't find in the files.
+```
+
 :::simpler
 Brief it like a skilled worker on their first day in your workshop. They know the trade. They don't know your machine, your habits, or what went wrong last year.
 :::
@@ -126,7 +132,7 @@ These five lines come from one brief about tempwatch. `settings.toml` is the fil
 
 ## What the agent can see
 
-Don't count on an agent remembering last week. Some keep notes, but you rarely see what is in them. It works from your request, the files it opens, and the conversation so far. That is its **context**.
+An agent can read a whole project in minutes. It works from your request, the files it opens, and the conversation so far. That is its **context**. Some agents also keep notes from earlier conversations, but you rarely see what is in them.
 
 Put lasting rules in a file named `AGENTS.md` in the project. Many agents read it at the start of every session. Some use another name, such as `CLAUDE.md`.
 
@@ -134,7 +140,7 @@ Put lasting rules in a file named `AGENTS.md` in the project. Many agents read i
 
 ## What the agent may do
 
-An agent can change files, run commands and install things. Some ask you each time, and some do most of it without asking. Find that setting before you start, and choose "ask me" while you are learning. Each question is your steering wheel, so read it.
+An agent can change files, run commands and install things. Some ask you each time, and some do most of it without asking. Both ways are normal. While you are learning, "ask me" shows you what happens. Later, limits matter more than questions: a branch of its own, no passwords within reach, and no live machine.
 
 A **package** is ready-made code from other people that is downloaded to your computer.
 

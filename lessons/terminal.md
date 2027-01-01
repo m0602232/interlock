@@ -38,7 +38,7 @@ questions:
     why: The message gives the file, then the line number, then the problem. The pin is called out, not output.
     card: error-parts
   - id: reset-config
-    ask: "One of your machine setups no longer works. An AI suggests the command above to \"reset\" your settings. Do you run it?"
+    ask: "One of your machine setups no longer works. A forum post suggests the command above to \"reset\" your settings. Do you run it?"
     options:
       - Yes, it fixes the problem
       - No, it deletes every machine setup I have
@@ -51,8 +51,8 @@ questions:
     card: rm
   - id: own-words
     kind: explain
-    ask: An AI gives you a command you don't know. What do you check before you run it?
-    model: What it changes or deletes, which folder it acts on, whether it needs sudo, and how I would undo it. If I can't answer, I ask for an explanation first.
+    ask: "Someone gives you a command you don't know. What do you find out before you run it?"
+    model: "What it changes or deletes, which folder it acts on, whether it needs sudo, and how I would undo it. An AI can explain all of that, if I ask before I run it."
     points:
       - "What it changes or deletes"
       - "Where it acts"

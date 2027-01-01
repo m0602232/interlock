@@ -27,24 +27,16 @@ questions:
       - "An error message"
     answer: 1
     why: The plan B is to do nothing, so the old value stays. It looks alive, and that is the danger. It should also show how old the value is.
-  - id: pump-diff
+  - id: film-dries
     lesson: verify
-    kind: line
-    scene: "A program runs a coolant pump in short bursts, with a pause after each one. These are its settings. You asked an AI agent to make the pause 30 minutes instead of 10, and this is its change. Lines with a minus were removed, and lines with a plus are new."
-    ask: "Tap the line you would question."
-    read:
-      - "`run_seconds` is how long each burst lasts."
-      - "`stop_when_dry` says whether the pump stops when its tank is empty. `true` means yes, and `false` means no."
-    lang: diff
-    code: |2
-       [pump]
-      -pause_minutes = 10
-      +pause_minutes = 30
-       run_seconds = 20
-      -stop_when_dry = true
-      +stop_when_dry = false
-    answer: [5, 6]
-    why: The pause is what you asked for. The dry-run protection was switched off beside it, and nobody asked for that.
+    scene: "A program runs a coolant pump in short bursts, with a pause after each one. You ask an AI agent to make the pause 30 minutes instead of 10. It does, and all tests pass. In its report it writes: \"The coolant on the part may dry during the longer pause. I can't tell from the code whether that matters.\""
+    ask: "What do you do with that sentence?"
+    options:
+      - "Find out at the machine"
+      - "Ask it to decide, because it knows the program best"
+      - "Nothing, because all tests pass"
+    answer: 1
+    why: "The agent told you where its knowledge ends. Tests check the code, and not the coolant. One look at the part after 30 minutes answers it."
   - id: best-brief
     lesson: brief
     scene: "A program runs a pump that takes water from a tank. You want an AI agent to make it safer."

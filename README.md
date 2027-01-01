@@ -3,7 +3,7 @@
 Short lessons on working with real software projects and AI tools, for people who like machines and automation.
 
 - Phases with their own starting point, which skips only what you clearly know
-- Phone lessons of 6 to 11 minutes, and missions on a real small project
+- Phone lessons of 6 to 12 minutes, and missions on a real small project
 - An optional track about LinuxCNC
 - Questions before answers, and review cards that return just before you forget
 - Works offline. Your progress stays with you

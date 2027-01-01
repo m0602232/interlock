@@ -50,15 +50,15 @@ questions:
     answer: 1
     why: "Two equals signs mean exactly this version. The other sign means this version or any newer one, and Python's installer normally takes the newest."
     card: pinned
-  - id: no-such-file
-    scene: "An AI gives you a tour of tempwatch. It says: \"The decision to print TOO HOT is made in alarm.py, line 40.\" You look through all the files, and there is no alarm.py."
-    ask: "What do you make of it?"
+  - id: old-readme
+    scene: "An agent gives you a tour of another project, which you would like to use on an old PC. It says: \"The README promises that Python 3.9 is enough. But config.py, line 3, uses tomllib, and that came with Python 3.11.\""
+    ask: "What do you do?"
     options:
-      - "Check its other claims too"
-      - "The file is created when the program is installed"
-      - "It means tempwatch.py, so the rest can be trusted"
+      - "Look at that line, and tell the project"
+      - "Trust the README, because the authors know their program best"
+      - "Ask another AI which of the two is right"
     answer: 1
-    why: "It may have answered from what such projects usually look like, and not from this one. Ask it to open the files and quote the lines."
+    why: "The agent compared two places that people rarely read together, and it named the line, so you can see it for yourself. The computer runs the code, and not the README. A report like this is a useful first contribution."
     card: quote-lines
   - id: own-words
     kind: explain
@@ -80,8 +80,8 @@ cards:
     front: "A program needs paho-mqtt, which is code written by someone else. Its dependency list says \"paho-mqtt==1.6.1\". What is good about that, and what is bad?"
     back: "Good: everyone gets exactly this version, so it keeps working the same way. Bad: it gets no fixes until someone raises the number."
   - id: quote-lines
-    front: How do you make an AI's tour of a project easy to check?
-    back: Ask for the file and line behind every claim, then open a few of them.
+    front: "An AI agent gives you a tour of a project. Why do you ask for the file and line behind each claim?"
+    back: "So that you can look for yourself where it matters, and show others where it is."
 sources:
   - https://docs.github.com/en/actions/using-workflows/about-workflows
   - https://packaging.python.org/en/latest/specifications/version-specifiers/
@@ -130,7 +130,7 @@ Fixing one exact version is called **pinning**. Here it has a real reason. paho-
 
 ## Let an AI give the tour
 
-This is one of the best uses of an AI agent, if you can check what it says. An **agent** is an AI that can open the files on your computer itself. Open the project's folder in it, and send this. Point 3 fits tempwatch, so change it for other projects.
+This is one of the best uses of an AI agent. It reads the whole project in minutes, and it notices things that people miss. An **agent** is an AI that can open the files on your computer itself. Open the project's folder in it, and send this. Point 3 fits tempwatch, so change it for other projects.
 
 ```prompt
 Read this project before you answer. Tell me:
@@ -142,7 +142,7 @@ Read this project before you answer. Tell me:
 Give the file and line for every claim. If you haven't opened a file, say so.
 ```
 
-[[ask:no-such-file]]
+[[ask:old-readme]]
 
 ## Say it yourself
 

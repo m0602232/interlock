@@ -9,7 +9,7 @@ can: follow a value through code and find where it goes wrong
 yours:
   machine: Macros and machine scripts read the same way. Pick one value, such as a tool length, and follow it.
   sensor: Follow one reading from the wire to the alarm. Ask at each step what happens if it never arrives.
-  tool: When an AI writes your tool, follow one value through it before you trust the rest.
+  tool: When an AI writes your tool, have it walk you through one value. You will know what you own.
 questions:
   - id: trace
     ask: "The sensor cable was loose at 14:10, so nothing comes after the comma in that row. What does check get as the temperature?"
@@ -79,6 +79,8 @@ sources:
   - https://docs.python.org/3/tutorial/errors.html
 ---
 ## Don't read it from top to bottom
+
+An AI agent finds a fault like this in seconds. You learn to read code for another reason: so that you can follow its explanation, ask good questions, and decide what should happen instead.
 
 Pick one value that matters and follow it. This is the heart of tempwatch, slightly shortened:
 

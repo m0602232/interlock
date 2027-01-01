@@ -1,142 +1,155 @@
 ---
 id: verify
-title: Check what the AI did
+title: Have the AI prove its work
 short: Checking
-minutes: 10
+minutes: 11
 example: tempwatch
-scene: "When the sensor cable came loose, tempwatch said OK although the temperature was missing. You asked an AI agent to make it print NO READING instead. The agent says it's done. Your job is to find out whether that's true."
-can: find the faults in a change that looks finished
+scene: "When the sensor cable came loose, tempwatch said OK although the temperature was missing. You asked an AI agent to make it print NO READING instead. The agent says it's done. You are not a programmer. How do you decide whether to accept it?"
+can: have an AI prove its work, and check the part that only you can see
 yours:
-  machine: For anything that moves, add one more step. Simulate it, then run it without motor power, then slowly.
-  sensor: Your edge cases are silence, zero, nonsense, and a value that never changes.
-  tool: Ask a friend to use it without help. They will find the cases that you and the AI both missed.
+  machine: For anything that moves, you are the last test. Simulate it, then run it without motor power, then slowly.
+  sensor: Pull the real cable once. What the sensor then sends is a fact that no AI can look up in your files.
+  tool: Ask a friend to use it without help. What confuses them isn't a fault in the code, so no test shows it.
 questions:
-  - id: zero
-    ask: "The limit is 45. For which reading does this new code print the wrong thing?"
+  - id: only-you
+    kind: line
+    ask: "The agent can find out four of these things by itself. Tap the one that it can't."
+    lang: "words"
     code: |
-      def check(temperature, limit):
-          if not temperature:
-              return "NO READING"
-          if temperature > limit:
-              return "TOO HOT"
-          return "OK"
-    options:
-      - 0 degrees
-      - 5 degrees below zero
-      - An empty reading
-    answer: 1
-    why: In Python, "not" is true for nothing at all, and also for the number 0. So a real 0 is reported as a missing sensor. The right test is "temperature is None".
-    wrong:
-      2: A negative number counts as something, so it passes the first test and gets OK.
-      3: That one works. It's the case that was asked for, which is why the fault beside it is easy to miss.
-    card: zero
+      Whether the old tests still pass
+      Whether a temperature of 0 still gives OK
+      Whether 45 degrees is the right limit for your cabinet
+      Whether the new test fails on the old code
+      Whether it changed anything that you didn't ask for
+    answer: 3
+    why: "The right limit depends on the parts in your cabinet, and that isn't written in any file. The agent can help you to read their data sheets, but you must say which parts they are."
+    card: only-you
   - id: red-first
-    scene: "The agent repaired the missing reading and added a test for it. The test passes."
-    ask: "How do you find out whether the test really checks the repair?"
+    scene: "The agent repaired the missing reading and added a test for it. It reports: \"The new test fails on the old code, and passes on the new code.\""
+    ask: "What do you learn from the first half of that sentence?"
     options:
-      - "Run it against the old code"
-      - "Run it several times, to see that it always passes"
-      - "Have a second AI read the test and compare it with the repair"
+      - "The test really notices the fault"
+      - "The repair has broken something that worked before"
+      - "The old code had more faults than the one you reported"
     answer: 1
-    why: "Git still has the code from before the repair, and there the test should fail. A test that passes with and without the repair says nothing about it. The first PC mission shows the commands."
+    why: "A test that passes with and without the repair would say nothing about it. Seeing it fail on the old code is the proof that it looks at the right thing."
     card: red-first
-  - id: invented
-    scene: "The agent writes csv.DictReader(file, comment=\"#\") and says that comment is a standard option. You have never seen it."
+  - id: settle
+    scene: "A second agent has read the change. It says: \"If the settings file has no limit, tempwatch stops with an error.\" The first agent says that this can't happen. You can't tell from the code who is right."
     ask: "What settles it?"
     options:
-      - "Running that line"
-      - "Asking the agent to check its answer again"
-      - "Asking a second AI that knows nothing about the first one"
+      - "A run with such a file"
+      - "A third agent, and then the majority"
+      - "The more detailed explanation of the two"
     answer: 1
-    why: "There is no such option, and Python stops with \"unexpected keyword argument\". A well-known library for tables does have it, so the mistake sounds right. Two AIs can share it. Python's own documentation would also settle it."
-    card: invented
-  - id: side-change
+    why: "Each of them can sound right. A run shows what happens, and it takes a minute. You don't have to do it yourself: ask the second agent to show you its example, with the command and the output."
+    card: settle
+  - id: own-decision
     kind: line
-    ask: "Tap the line that changes something you didn't ask for."
+    scene: "This is the agent's report. All of it is true, and the work is good."
+    ask: "One line tells you about a decision that you never made. Tap it."
+    lang: "words"
     code: |
-      -def check(temperature, limit):
-      +def check(temperature, limit, cold_limit):
-      +    if temperature < cold_limit:
-      +        return "TOO COLD"
-      -    if temperature > limit:
-      +    if temperature >= limit:
-               return "TOO HOT"
-           return "OK"
-    lang: diff
-    answer: [5, 6]
-    why: The sign changed from > to >=, so exactly 45 now gives a warning. Nobody asked for that. Small changes beside the real one are easy to miss, so read every line with a minus.
-    card: minus-lines
+      An empty temperature now prints NO READING
+      A temperature such as abc also prints NO READING
+      All 5 tests pass, and the new one fails on the old code
+      I tried empty, -5, 0, 45 and 46
+      I changed tempwatch.py and its tests, and nothing else
+    answer: 2
+    why: "You only spoke about empty readings. Letters instead of a number may mean a broken sensor, and you may want another message for that. The agent's choice is sensible, and it told you. But it is your machine, so you decide."
+    card: own-decision
   - id: own-words
     kind: explain
-    scene: "You asked an agent to make tempwatch print NO READING when a temperature is missing. It says: \"Done. All 5 tests pass.\" One of the five is new."
-    ask: "What do you do before you accept it?"
-    model: I read the whole diff and look for changes I didn't ask for. I check that the new test fails on the old code. I run the program myself with an empty reading, a zero and a normal value. Then I commit.
+    scene: "An agent has changed the program that watches your machine. It says: \"Done. All tests pass.\""
+    ask: "What do you ask the agent to show you, and what do you do yourself?"
+    model: I ask it to show that the new test fails on the old code, and to try unusual values. I ask what it decided for me, and what it couldn't test. I read that list and compare it with what I wanted. Then I try it with the real sensor, because the agent can't.
     points:
-      - "Reading every changed line"
-      - "Running the new test on the old code"
-      - "Trying unusual readings, such as an empty one and zero"
-    card: done
+      - "The agent shows proof, and doesn't only say that it's done"
+      - "You compare its decisions with what you wanted"
+      - "You try it on the real thing"
+    card: three-jobs
 cards:
-  - id: zero
-    front: Code should handle a missing number. Which real number do you always test as well?
-    back: Zero. Many languages treat it like "nothing".
+  - id: only-you
+    front: "AI agents are good at finding faults in code. Which kind of mistake can they still not see?"
+    back: "One that isn't in the files: a wrong fact about your machine, or a wish that you never mentioned."
   - id: red-first
-    front: "An AI agent repairs a bug and adds a test, which passes. How do you prove that the test is worth anything?"
-    back: "Run it on the code from before the repair. There it must fail."
-  - id: invented
-    front: "Two AIs agree that a Python function has a certain option. Is that proof?"
-    back: No. Run it, or read the official documentation.
-  - id: minus-lines
-    front: "A diff shows what a change adds and removes. Which lines are easy to overlook, and why should you read them slowly?"
-    back: "The removed and changed ones. They had a reason once."
-  - id: done
-    front: "An AI agent says \"All tests pass.\" Why is that not enough?"
-    back: "Tests only check the cases that somebody wrote down. Ask what they don't test, and try that yourself."
+    front: "An AI agent repairs a fault and adds a test. Why do you ask it to run that test on the old code too?"
+    back: "There the test must fail. That proves that it notices the fault."
+  - id: settle
+    front: "Two AI agents disagree about whether a program has a fault. How do you settle it without reading the code?"
+    back: "Ask for an example that shows the fault, and look at what happens."
+  - id: own-decision
+    front: "An AI agent reports that everything works. What do you look for in its report, besides the tests?"
+    back: "The decisions it made for you, and what it couldn't test."
+  - id: three-jobs
+    front: "When an AI writes the code and tests it, what is left for you?"
+    back: "Saying what you want, deciding, and trying it in the real world."
 sources:
-  - https://docs.python.org/3/library/stdtypes.html#truth-value-testing
-  - https://docs.python.org/3/library/csv.html
+  - https://arxiv.org/abs/2610.13668
+  - https://arxiv.org/abs/2605.29442
+  - https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/
 ---
-## It looks finished
+## Who finds more mistakes?
 
-In the new version, a missing temperature arrives as `None`, Python's word for "nothing". The part below decides what to print. Its two lines about NO READING are new. Everything else must work as before.
+Today's AI agents are good at finding faults in code. They read all of it, they don't get tired, and they can try a hundred cases while you try two. In a large study from 2026, the best AI reviewer found about 7 of 10 known bugs in real projects. It also missed some that people had found.
 
-[[ask:zero]]
+So don't compete with the agent at reading code. Use it for that. Your part is what it can't know.
 
-## Four checks, in this order
+[[ask:only-you]]
 
-1. **Scope:** did it change only what I asked for? Read the **diff**, the list of all changed lines.
-2. **Run:** does it work when I try it myself?
-3. **Edges:** nothing, zero, the exact limit, far too much.
-4. **Proof:** is there a test that fails without the change?
-
-It takes ten minutes. AI makes writing fast, so this is now the real work.
-
-:::simpler
-You do the same with a part from a new supplier. Is it the part I ordered? Does it fit? Does it hold at the extremes? Can I trust their measuring tool?
+:::deeper
+Passing tests isn't the same as being wanted. In another study from 2026, owners of well-known projects looked at AI changes that had passed the automatic tests. They would have refused about half of them. AI tools improve quickly, so such numbers get old. The difference between "it works" and "it's what we want" doesn't.
 :::
 
-## Does the test test anything?
+## Ask for proof
 
-A **test** is a small piece of code. It runs part of the program with a known input and compares the result with the right answer. If they match, the test passes.
+A good agent tests its work without being told. Even so, ask to see it. You can send this with any job:
+
+```prompt
+Before you tell me that you're done:
+1. Run all the tests, and show me the result.
+2. Run the new test on the old code too. It should fail there.
+3. Try the values that could go wrong: none, zero, below zero, exactly the limit, and nonsense.
+4. Tell me what you decided for me, and what you changed that I didn't ask for.
+5. Tell me what you couldn't test, and what I must check myself.
+```
+
+Points 4 and 5 are the ones to read slowly.
 
 [[ask:red-first]]
 
-## Things that don't exist
+## A second pair of eyes
 
-Next, you want tempwatch to skip lines that begin with #, because you write notes there. Python has a ready-made reader for such files, called `csv.DictReader`. In the brackets you give it the file, and options if you need them.
+An agent that hasn't seen the first conversation makes a good reviewer, because it doesn't share the first one's assumptions. Open a new session, and send this:
 
-[[ask:invented]]
+```prompt
+Another agent made the latest change in this project. My request was: an empty temperature must print NO READING, and nothing else may change.
+Look for faults. For each one, show me an example that makes it happen. Don't change anything.
+```
 
-## Beside the real change
+[[ask:settle]]
 
-Another job for the agent: print TOO COLD below a new limit, `cold_limit`. That is all you asked for. Today, exactly 45 degrees is still OK.
+## Read the report
 
-This is the **diff**. A minus marks a line that was removed, and a plus marks a line that was added. To keep it short, the part about NO READING is left out. The rest of the program already hands over `cold_limit` correctly.
+When agents disappoint people, it is often not because of a mistake in the code. They fill a gap in the request with their own guess, or they step over a limit that was set. So read what the agent did with your request.
 
-[[ask:side-change]]
+[[ask:own-decision]]
 
-:::deeper
-A second AI session that hasn't seen the first conversation is a useful reviewer. Give it the original request and the diff, and ask for faults, each with an input that shows it. Then try those inputs. It's a way to find suspects, not a verdict.
+## How much is enough?
+
+It depends on what a mistake would cost:
+
+```text
+only you use it    try it once
+others use it      proof, and a second
+                   agent as reviewer
+it moves, heats    all of that, then
+or switches        slow tests on the
+                   real thing, by you
+```
+
+:::simpler
+Think of a skilled electrician who has worked in your house. You don't check every joint. You ask for the measurements, you see that the right lamps are on the right switches, and you press the test button yourself.
 :::
 
 ## Say it yourself

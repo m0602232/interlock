@@ -20,13 +20,13 @@ questions:
     why: AND gives TRUE only while both inputs are TRUE. Open the door and the permission goes away at once.
     card: and-or
   - id: or-fix
-    ask: "The AI says that the spindle now starts correctly. Do you accept the change?"
+    ask: "You try it, and the spindle starts. Do you keep the change?"
     options:
       - Yes, it starts now
       - No, it can start with the door open
       - No, or2 is not a real component
     answer: 2
-    why: OR needs only one TRUE input, so the start request is enough by itself. The AI removed the complaint by removing the protection.
+    why: "OR needs only one TRUE input, so the start request is enough by itself. The change removed the complaint by removing the protection."
     wrong:
       1: '"It starts" was tested. "It stays off when it should" was not.'
       3: or2 does exist. Code can be valid and still be wrong.
@@ -62,7 +62,7 @@ cards:
     front: "Two signals go into a logic gate. Door closed is FALSE, and start request is TRUE. What is the output of an AND gate, and of an OR gate?"
     back: AND gives FALSE. OR gives TRUE.
   - id: second-test
-    front: "A spindle may start only with the door closed. It didn't start, so an AI changed the circuit. Now it starts. What else must you test?"
+    front: "A spindle may start only with the door closed. It didn't start, so you used a changed circuit from a forum. Now it starts. What else must you test?"
     back: "That it still refuses to start when it should, for example with the door open."
   - id: addf
     front: "In a LinuxCNC HAL file, a gate is loaded and connected. Its inputs change, but its output never does. There is no error. What might be missing?"
@@ -116,9 +116,9 @@ From top to bottom: make a loop named slow that runs every millisecond, which is
 `loadrt` puts a part on the bench. `net` connects a wire to it. `addf` tells someone to look at the part a thousand times a second and update its output.
 :::
 
-## An AI fixes your problem
+## Advice from a forum
 
-Your simulated spindle doesn't start, and you don't know why. You tell an AI: "The spindle won't start. Fix it." It proposes the change below.
+Your simulated spindle doesn't start, and you don't know why. On a forum, someone had the same problem. "This solved it for me", they write, and show the change below.
 
 This view is called a **diff**. Lines with `-` are removed, and lines with `+` are added. `or2` is an OR gate. Its output is TRUE when at least one input is TRUE.
 
@@ -140,6 +140,10 @@ Try the changed circuit before you decide. Leave the door open.
 [[circuit:or]]
 
 [[ask:or-fix]]
+
+:::deeper
+This is a good job for an AI agent. Give it your file and the change, and ask: "What can happen after this change that couldn't happen before?" It will most likely name the open door at once. But you have to ask about safety, and not only whether the spindle starts.
+:::
 
 ## A quieter fault
 

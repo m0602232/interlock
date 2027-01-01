@@ -33,6 +33,7 @@ Questions come in three kinds: options (the normal one), `kind: line`, where the
 - One idea, and a question before the explanation.
 - A situation first: what is the program or machine for, what has happened, and what does the reader want? A question must make sense to somebody who opens it cold.
 - Wrong options that a sensible person might choose, and a right one that isn't the longest every time.
+- An honest picture of AI. Today's agents rarely make beginner's mistakes, and they find faults better than most readers. If an AI does something wrong in a task, let it be a kind that is documented: a guess where the request had a gap, a limit it stepped over, or a fact it couldn't know.
 - Claims about LinuxCNC that you have run or can link to.
 - Nothing that asks the reader to test on a real machine.
 

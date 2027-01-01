@@ -14,8 +14,8 @@ questions:
     why: The reading is missing, and the program says that all is well. Now you have seen the fault yourself, which is worth more than any description.
   - id: zero-test
     kind: explain
-    ask: "In your copy, one temperature is a real 0. What did the agent's first version print for it, and was that right?"
-    model: "I changed the 14:00 reading to 0 in a copy of sample.csv and ran the program. It should print 14:00 OK, because 0 is a real reading below the limit. If it printed NO READING, the code tested for \"nothing\" in a way that includes zero."
+    ask: "In your copy, one temperature is a real 0. What did the program print for it, and is that right?"
+    model: "I changed the 14:00 reading to 0 in a copy of sample.csv and ran the program. It printed 14:00 OK, and that is right, because 0 is a real reading below the limit. If it had printed NO READING, the code would have mixed up \"nothing\" and zero."
 sources:
   - https://github.com/m0602232/interlock/tree/main/practice/tempwatch
   - https://learn.microsoft.com/windows/package-manager/winget/
@@ -161,6 +161,8 @@ Skip this if the agent did the work.
 A chat doesn't see the project on your PC, so don't trust it if it says that the tests pass. You find that out in the next step. It's more work, but you see every part of it.
 
 ## Check its work
+
+A good agent has done most of these checks already, and you can ask it to show them. Here you do them once with your own hands. After that you know what its report means.
 
 Open a second Terminal window and go to the same folder:
 

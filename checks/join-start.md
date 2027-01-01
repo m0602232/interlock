@@ -117,59 +117,36 @@ questions:
   - id: duplicates
     level: 2
     lesson: brief
-    scene: "You have a file with one temperature for each minute. By mistake, some minutes appear twice, with two different temperatures. You ask an AI agent to \"remove the duplicates\". It keeps the first of the two and deletes the other. Later you notice that you needed the higher one. The agent had tested its work, and all its tests passed."
-    ask: "What was the real mistake?"
+    scene: "You have a file with one temperature for each minute. By mistake, some minutes appear twice, with two different temperatures. You ask an AI agent to \"remove the duplicates\". It does that without a fault, and reports: \"I kept the first of each pair.\" You don't notice that sentence. A week later you find out that you needed the higher one."
+    ask: "What would have prevented this most easily?"
     options:
-      - "Nobody had decided which one to keep"
-      - "The agent should have written more tests"
-      - "The task was too difficult for one request"
+      - "Saying which one to keep"
+      - "Asking for more tests"
+      - "Using a stronger AI model"
     answer: 1
-    why: "The agent had to choose, and it chose without telling you. Two rows with different temperatures are not plain copies, so the rule was your decision."
-  - id: weak-test
+    why: "The code did exactly what the agent intended, so more tests would have passed too. Your request left a choice open. The agent had to choose, and it even told you. So say what you want, and read what was decided for you."
+  - id: who-is-right
     level: 1
     lesson: verify
-    scene: "You have a program that warns you when a machine gets too hot. One part of it, named `check`, is given a temperature and a limit, and answers OK or TOO HOT. Sometimes the sensor fails, and there is no temperature. You asked an AI agent to handle that case. It says: \"Done. I added a test for it, and all 12 tests pass.\" This is the new test."
-    ask: "What do you know now, because this test passes?"
-    read:
-      - "`None` is Python's word for \"nothing\". Here it stands for the missing temperature."
-      - "`result = check(None, limit=45)` runs `check` without a temperature, and stores its answer as `result`."
-      - "`assert` means: the test passes only if the rest of this line is true."
-      - "`is not None` means: is anything at all, and not \"nothing\"."
-    code: |2
-      def test_missing_temperature():
-          result = check(None, limit=45)
-          assert result is not None
+    scene: "You have a program that reads temperatures from a file. Two AI agents have looked for faults in it. One says: \"If the file is empty, the program stops with an error.\" The other says that this can't happen. You can't tell from the code who is right."
+    ask: "What settles it?"
     options:
-      - "Only that `check` gives some answer"
-      - "That `check` warns you when the temperature is missing"
-      - "That `check` ignores a missing temperature safely"
+      - "Running the program with an empty file"
+      - "Asking a third agent, and going with the majority"
+      - "Asking both agents how sure they are"
     answer: 1
-    why: "Any answer passes this test, even OK. And OK would be dangerous here, because nobody knows the temperature. The test never says which answer is right."
-  - id: hidden-failure
+    why: "All of them can sound right. A run shows what really happens, and it takes a minute. You can ask one of the agents to do it and show you the result."
+  - id: real-cable
     level: 2
     lesson: verify
-    kind: line
-    scene: "Your program sends a message to your phone when a machine needs help. The part that does it is named `send`. If `send` answers True, the rest of the program believes that the message arrived. You asked an AI agent to make it try three times, in case the network is down. This is its change. Lines with a minus were removed, and lines with a plus are new."
-    ask: "One new line makes the program believe that a message arrived, although it didn't. Tap it."
-    read:
-      - "`post(...)` sends the message. If the network is down, it fails with an error."
-      - "`for attempt in range(3):` repeats the indented lines below it, up to three times."
-      - "`try:` means: try this. `except Exception:` means: if it fails, do this instead."
-      - "`pass` means: do nothing, and carry on."
-      - "`return True` ends `send` at once, with the answer True."
-    lang: diff
-    code: |2
-       def send(message):
-      -    post(message)
-      +    for attempt in range(3):
-      +        try:
-      +            post(message)
-      +            return True
-      +        except Exception:
-      +            pass
-      +    return True
-    answer: 9
-    why: "After three failures it still answers True. The rest of the program believes that the message arrived. Before the change, a failure at least stopped the program."
+    scene: "A sensor measures the temperature of your machine, and a program warns you when it's too hot. You want a warning when the sensor's cable comes loose, too. You tell an AI agent: \"Then the sensor sends nothing.\" It writes the code and tries many unusual values, and all tests pass. A second agent finds no faults."
+    ask: "What is most likely to be wrong, if the warning doesn't come one day?"
+    options:
+      - "What you told the agent about the sensor"
+      - "A typing mistake that both agents overlooked"
+      - "An old part of the program that nobody tested"
+    answer: 1
+    why: "With some sensors, a loose cable gives a false number, such as -127 degrees, and not nothing. Both agents worked correctly from what you told them. Pulling the real cable once shows it, and only you can do that."
   - id: old-password
     level: 1
     lesson: publish

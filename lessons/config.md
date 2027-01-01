@@ -29,8 +29,8 @@ questions:
     why: HAL files describe what is connected to what. G-code describes one job, and the source code is shared by every machine.
     card: three-files
   - id: too-much
-    scene: "You asked an AI to let the speed slider in the window go higher. It proposes these two changes."
-    ask: "Do you accept them both?"
+    scene: "You want the speed slider in the window to go higher. Another LinuxCNC user sends you these two changes from their own machine."
+    ask: "Do you take them both?"
     options:
       - Yes, both changes make the machine faster
       - No, it also removes the limit on how far X may travel
@@ -58,8 +58,8 @@ cards:
     front: INI, HAL or G-code? A) travel limits, B) a door switch, C) drilling four holes
     back: A) INI, B) HAL, C) G-code.
   - id: extra-change
-    front: An AI makes the change you asked for, and one more. What do you do?
-    back: Don't accept it as it is. Ask why the extra change is there, or have it removed.
+    front: "Someone sends you the change you asked for, and one more. What do you do?"
+    back: "Don't take it as it is. Find out what the extra change does and why it is there, or leave it out."
 sources:
   - https://github.com/LinuxCNC/linuxcnc/blob/master/docs/src/config/ini-config.adoc
 ---
