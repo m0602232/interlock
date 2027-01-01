@@ -28,7 +28,8 @@ questions:
     why: The window and the motion control are separate processes. One can freeze while the other carries on. Use the physical emergency stop, not the mouse.
     card: frozen
   - id: where-to-look
-    ask: The Home button in the window does nothing, but homing works from another control panel. Where do you look first?
+    scene: "Your machine has the LinuxCNC window, and also a separate box with real buttons. The Home button in the window does nothing. The Home button on the box works."
+    ask: "Where do you look first?"
     options:
       - The window program and its settings
       - The motor wiring
@@ -43,20 +44,20 @@ questions:
     card: process
 cards:
   - id: process
-    front: A file named axis is on the disk, but nothing is running. Is it a program or a process?
+    front: "LinuxCNC's window program is a file named axis. The file is on the disk, but nobody has started it. Is it a program or a process?"
     back: A program. It becomes a process only while it runs.
   - id: frozen
-    front: The control window freezes during a cut. Has motion stopped?
-    back: You can't know. Motion runs in another process. Use the physical emergency stop.
+    front: "LinuxCNC is cutting a part, and its window on the PC freezes. Can you be sure that the machine has stopped?"
+    back: "No. Motion runs in another process and may continue. Use the physical emergency stop."
   - id: narrow
-    front: A function fails from one button but works from another. What does that tell you?
-    back: The function works. The fault is in the path from the first button.
+    front: "Homing doesn't start from the button in the LinuxCNC window, but it works from a separate button box. What does that tell you about the fault?"
+    back: "Homing itself works. The fault is in the path from the window's button."
 sources:
   - https://github.com/LinuxCNC/linuxcnc
 ---
 ## One window, one program?
 
-You click the LinuxCNC icon. A window opens with buttons, numbers and a picture of the part.
+LinuxCNC is a program that turns a PC into the control of a CNC machine. You click its icon. A window opens with buttons, numbers and a picture of the part.
 
 Guess before you read on. Being wrong here costs nothing and helps you remember.
 
@@ -64,14 +65,16 @@ Guess before you read on. Being wrong here costs nothing and helps you remember.
 
 ## What really starts
 
-This is from a real LinuxCNC simulator, shortened to four lines:
+LinuxCNC can also run as a simulator, with no machine connected. These are four of the programs that run at the same time while the simulator is open:
 
 ```text
 axis       the window you see and click
 milltask   reads the G-code
-io         tools, coolant, stop state
+io         tools, coolant, stop button
 rtapi_app  the fast control loop
 ```
+
+The fast control loop works out where each motor should be, about a thousand times a second.
 
 Each one is a **process**: a program that is running right now. A **program** is only a file on the disk until someone starts it.
 

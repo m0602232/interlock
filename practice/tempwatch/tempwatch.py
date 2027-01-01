@@ -1,4 +1,4 @@
-"""Watches the temperature in a workshop and warns when it gets too hot.
+"""Warns when a machine's electronics cabinet gets too hot.
 
 Run it with: python tempwatch.py sample.csv
 """

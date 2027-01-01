@@ -10,6 +10,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const inline = s => marked.parseInline(esc(s).replace(/&#39;/g, "'").replace(/&#34;/g, '"'));
 const S = () => store.state;
 const file = {}; // id -> lesson
+const examples = {}; // id -> the example program that lessons share
 let index;
 
 const GOALS = {
@@ -135,6 +136,8 @@ function lessonView(l, at) {
   const rank = entry(phaseOf(l))?.rank;
   let open = 0;
   const label = () => { next.textContent = open ? 'Skip for now' : i === n - 1 ? 'Finish' : 'Next'; next.classList.toggle('quiet', open > 0); };
+  const ex = examples[l.example];
+  if (ex) body.append(...(i ? [exampleAgain(ex, l.scene)] : [exampleCard(ex, l.scene)]));
   for (const p of sc.parts) {
     if (p.type === 'text') body.append(prose(p.text));
     else if (p.type === 'circuit') body.append(circuit(p.id));
@@ -164,6 +167,20 @@ function finish(l) {
       ${!s.prefs.goal && !s.prefs.own ? '<p><a href="#me">Choose a goal</a> and the lessons will relate to your own project.</p>' : ''}
       <div class="steps"><a class="back" href="#home">That's enough for today</a>${!isMission && all ? `<a class="next" href="#check-${byPath(ph.final[0]).id}">Check yourself</a>` : !isMission && next ? `<a class="next" href="#lesson-${next.id}">Next: ${esc(next.title)}</a>` : ''}</div>
     </div></article>`));
+}
+
+// What the example program is: in full on a lesson's first screen, folded on the others.
+function exampleCard(ex, scene) {
+  const card = el('<section class="example"></section>');
+  card.append(el(`<h2>The example: ${esc(ex.title)}</h2>`), ...ex.screens.flatMap(s => s.parts.map(p => prose(p.text))),
+    el(`<ol class="flow">${ex.flow.map(f => `<li><span>${esc(f.name)}</span><pre><code>${esc(f.text.trimEnd())}</code></pre></li>`).join('')}</ol>`));
+  if (scene) card.append(el(`<div class="scene"><b>Right now</b><p>${inline(scene)}</p></div>`));
+  return card;
+}
+function exampleAgain(ex, scene) {
+  const d = el(`<details class="more again"><summary>What is ${esc(ex.title)}, and what are we doing?</summary></details>`);
+  d.append(exampleCard(ex, scene));
+  return d;
 }
 
 function prose(text) {
@@ -200,7 +217,7 @@ function question(l, q, answered) {
   const key = `${l.id}/${q.id}`, card = q.card && `${l.id}/${q.card}`;
   if (q.kind === 'explain') return explain(key, q, card, answered);
   const line = q.kind === 'line';
-  const box = el(`<section class="ask"><h3>${inline(q.ask)}</h3>${line ? lines(q) : `<div class="options" role="group">${shuffled(q.options.length).map(k => `<button type="button" data-k="${k + 1}" aria-pressed="false">${inline(q.options[k])}</button>`).join('')}</div>`}
+  const box = el(`<section class="ask">${situation(q)}<h3>${inline(q.ask)}</h3>${line ? lines(q) : `<div class="options" role="group">${shuffled(q.options.length).map(k => `<button type="button" data-k="${k + 1}" aria-pressed="false">${inline(q.options[k])}</button>`).join('')}</div>`}
     <div class="sure" hidden><p>How sure are you?</p><button type="button" data-s="1">I'm sure</button><button type="button" data-s="0">I'm guessing</button></div><div class="why" role="status"></div></section>`);
   if (q.code && !line) box.querySelector('h3').after(codeOf(q));
   let pick = 0;
@@ -219,13 +236,14 @@ function question(l, q, answered) {
 }
 
 const isRight = (q, pick) => [q.answer].flat().includes(pick);
+const situation = q => q.scene ? `<p class="situation">${inline(q.scene)}</p>` : '';
 const codeOf = q => prose('```' + (q.lang ?? 'text') + '\n' + q.code + '```');
 // Code where each line is a button
-const lines = q => `<div class="lines" role="group">${q.code.replace(/\n$/, '').split('\n').map((t, i) => `<button type="button" data-k="${i + 1}" aria-pressed="false" class="${q.lang === 'diff' ? { '+': 'add', '-': 'del' }[t[0]] ?? '' : ''}"><code>${esc(t) || ' '}</code></button>`).join('')}</div>`;
+const lines = q => `<div class="lines ${q.lang === 'words' ? 'words' : ''}" role="group">${q.code.replace(/\n$/, '').split('\n').map((t, i) => `<button type="button" data-k="${i + 1}" aria-pressed="false" class="${q.lang === 'diff' ? { '+': 'add', '-': 'del' }[t[0]] ?? '' : ''}"><code>${esc(t) || ' '}</code></button>`).join('')}</div>`;
 
 function explain(key, q, card, answered) {
   const id = 'say-' + key.replace('/', '-');
-  const box = el(`<section class="ask"><h3><label for="${id}">${inline(q.ask)}</label></h3><p>Say it aloud or write it. This is where most of the learning happens.</p>
+  const box = el(`<section class="ask">${situation(q)}<h3><label for="${id}">${inline(q.ask)}</label></h3><p>Say it aloud or write it. This is where most of the learning happens.</p>
     <textarea id="${id}" rows="4"></textarea><button type="button" class="reveal">Compare with an example</button><div class="why" role="status"></div></section>`);
   box.querySelector('.reveal').onclick = e => {
     e.target.remove();
@@ -258,7 +276,7 @@ function checkView(c) {
     const q = c.adaptive ? rules.nextTask(c.questions, asked.map(a => ({ id: a.q.id, level: a.q.level, ok: isRight(a.q, a.pick) }))) : c.questions[asked.length];
     const k = asked.length + 1;
     const page = el(`<article class="lesson"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><div class="bar"><i style="width:${k / total * 100}%"></i></div><h1>Task ${k} of ${total}</h1></div></header>
-      <div class="wrap narrow body"><section class="ask"><h3>${inline(q.ask)}</h3></section></div></article>`);
+      <div class="wrap narrow body"><section class="ask">${situation(q)}<h3>${inline(q.ask)}</h3></section></div></article>`);
     const box = page.querySelector('.ask'), unsure = '<button type="button" data-k="0" class="unsure">Not sure</button>';
     if (q.kind === 'line') box.append(el(lines(q)), el(`<div class="options">${unsure}</div>`));
     else {
@@ -293,7 +311,7 @@ function checkView(c) {
     const shown = a => a.q.kind === 'line' ? `<code>${esc(a.q.code.split('\n')[[a.q.answer].flat().at(-1) - 1].trim())}</code>` : inline(a.q.options[a.q.answer - 1]);
     show(el(`<article class="lesson end"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><h1>${head}</h1></div></header><div class="wrap narrow body"><p>${esc(text)}</p>
       <div class="steps"><a class="back" href="#home">Home</a>${go ? `<a class="next" href="${go[0]}">${esc(go[1])}</a>` : ''}</div><h2>Your answers</h2>
-      ${asked.map(a => `<section class="ask review"><h3>${inline(a.q.ask)}</h3><p class="${ok(a) ? 'ok' : 'bad'}">${ok(a) ? 'Right' : a.pick ? 'Not this time' : 'Not sure'}</p>${ok(a) ? '' : `<p><b>${shown(a)}</b></p>`}<p>${inline(a.q.why)}</p></section>`).join('')}</div></article>`));
+      ${asked.map(a => `<section class="ask review">${situation(a.q)}<h3>${inline(a.q.ask)}</h3><p class="${ok(a) ? 'ok' : 'bad'}">${ok(a) ? 'Right' : a.pick ? 'Not this time' : 'Not sure'}</p>${ok(a) ? '' : `<p><b>${shown(a)}</b></p>`}<p>${inline(a.q.why)}</p></section>`).join('')}</div></article>`));
   }
 }
 
@@ -382,6 +400,7 @@ async function begin() {
   const get = async p => { const r = await fetch(p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r; };
   try {
     index = await (await get('lessons/index.json')).json();
+    await Promise.all(index.examples.map(async p => { const e = parseLesson(await (await get(p)).text()); examples[e.id] = e; }));
     await Promise.all(index.phases.flatMap(pathsOf).map(async p => {
       const l = parseLesson(await (await get(p)).text());
       l.path = p; file[l.id] = l;

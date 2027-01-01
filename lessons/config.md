@@ -10,16 +10,17 @@ yours:
   tool: Put values such as limits and addresses in a settings file, so others can use your tool without editing code.
 questions:
   - id: units
-    ask: Someone changes only LINEAR_UNITS from inch to mm. How fast can X move now?
+    scene: "In the simulator, someone changes only the word inch to mm. All the numbers stay the same."
+    ask: "What does LinuxCNC now use as the top speed for X?"
     options:
-      - Just as fast, the computer converts it
-      - 4 mm per second, about 25 times slower
-      - 4 inches per second
+      - "4 inches per second, because it always counts in inches"
+      - "4 mm per second, about 25 times slower"
+      - "About 100 mm per second, because it converts the number"
     answer: 2
-    why: The number 4 stays 4, but now it means millimetres. The travel limits shrink in the same way.
+    why: "The number 4 stays 4, but now it means millimetres. The travel limits shrink in the same way. A real machine has one more number to change: SCALE, the motor steps per unit. If you forget it, the machine moves the wrong distance."
     card: units
   - id: which-file
-    ask: You add a switch that tells LinuxCNC whether the door is closed. Where does the connection go?
+    ask: "You add a switch that tells LinuxCNC whether the machine's door is closed. In which file do you connect it?"
     options:
       - In a HAL file
       - In the G-code program
@@ -28,7 +29,8 @@ questions:
     why: HAL files describe what is connected to what. G-code describes one job, and the source code is shared by every machine.
     card: three-files
   - id: too-much
-    ask: You asked an AI to let the speed slider go higher. It proposes this. Do you accept?
+    scene: "You asked an AI to let the speed slider in the window go higher. It proposes these two changes."
+    ask: "Do you accept them both?"
     options:
       - Yes, both changes make the machine faster
       - No, it also removes the limit on how far X may travel
@@ -46,8 +48,8 @@ questions:
     card: three-files
 cards:
   - id: units
-    front: You copy a setup from an inch machine to a metric one. What must you check besides the units line?
-    back: Every number that depends on units, such as speeds, accelerations and limits.
+    front: You copy a LinuxCNC setup from an inch machine to a metric one. You change the units line to mm. What else must you check?
+    back: "Every number that depends on units: speeds, accelerations, travel limits, and SCALE, the motor steps per unit."
   - id: three-files
     front: INI, HAL or G-code? A) travel limits, B) a door switch, C) drilling four holes
     back: A) INI, B) HAL, C) G-code.
@@ -59,7 +61,7 @@ sources:
 ---
 ## One program, many machines
 
-LinuxCNC can run a small mill, a lathe or a robot arm. The program is the same each time. What changes is a set of text files that describe the machine.
+LinuxCNC is a program that controls CNC machines. It can run a small mill, a lathe or a robot arm. The program is the same each time. What changes is a set of text files that describe the machine.
 
 These lines come from LinuxCNC's own simulator:
 
@@ -73,7 +75,7 @@ MIN_LIMIT = -10.0
 MAX_LIMIT = 10.0
 ```
 
-`MAX_VELOCITY` is in machine units per second. X may travel from -10 to 10.
+Names in square brackets are headings. `[TRAJ]` holds settings for the motion of the whole machine, and `[AXIS_X]` is about X only. `MAX_VELOCITY` is in machine units per second, so here it is 4 inches per second. X may travel from -10 to 10 inches.
 
 [[ask:units]]
 
@@ -82,6 +84,8 @@ Think of a label that says "4" on a container. Change the word "litres" to "teas
 :::
 
 ## Three kinds of file
+
+INI is a common kind of settings file. HAL is LinuxCNC's way to connect signals, for example from a switch or to a motor. G-code is the program for one job.
 
 ```text
 INI     the machine: units, limits
@@ -92,7 +96,7 @@ G-code  the job: move here, cut there
 [[ask:which-file]]
 
 :::deeper
-The opposite unit mistake is the dangerous one. Read numbers meant for millimetres as inches and everything becomes about 25 times faster and longer. This is why you try a changed setup in the simulator first, then with motor power off, then slowly.
+Unit mistakes can also make a machine too fast. Copy speeds and limits from a metric setup into an inch setup, and every number is about 25 times too big. A limit of 100 mm per second becomes 100 inches per second. This is why you try a changed setup in the simulator first, then with motor power off, then slowly.
 :::
 
 ## Did it change only what you asked?
@@ -108,6 +112,8 @@ A change is often shown as a **diff**. Lines with `-` are removed and lines with
 -MAX_LIMIT = 10.0
 +MAX_LIMIT = 9999
 ```
+
+`[DISPLAY]` holds settings for the LinuxCNC window. `MAX_LINEAR_VELOCITY` is the highest speed you can choose with the slider for moving an axis by hand. This machine's X can really travel from -10 to 10 inches.
 
 [[ask:too-much]]
 

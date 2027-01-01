@@ -1,4 +1,5 @@
 {
+  "examples": ["examples/tempwatch.md"],
   "phases": [
     {
       "id": "join",

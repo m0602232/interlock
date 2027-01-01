@@ -51,6 +51,12 @@ pre span{display:block;min-width:max-content}.add{background:light-dark(#d5e8fa,
 .code{margin-bottom:18px}.code pre{margin:0;border-radius:8px 8px 0 0}.copy{width:100%;border:0;border-top:1px solid var(--line);background:var(--pale);border-radius:0 0 8px 8px;min-height:44px;font-weight:700;color:var(--link)}
 .more{margin-bottom:18px;border-block:1px solid var(--line)}.more summary{padding:12px 0;min-height:48px;font-weight:700;color:var(--link);cursor:pointer}
 
+.example{margin-bottom:26px}.example h2{font-size:20px}
+.flow{list-style:none;margin:0;padding:14px;background:var(--field);color:#fff;border-radius:10px;display:grid;gap:30px}
+.flow li{position:relative}.flow span{display:block;font-weight:700;font-size:15px;margin-bottom:6px}.flow pre{margin:0;background:#fff;color:#10202e;padding:8px 12px}
+.flow li+li::before{content:"";position:absolute;left:50%;top:-25px;border:9px solid transparent;border-top:14px solid var(--on);border-bottom:0;margin-left:-9px}
+.scene{margin-top:18px;border-left:4px solid var(--on);padding-left:14px}.scene p{margin:4px 0 0}
+.again .example h2{display:none}
 .ask{margin-bottom:22px}.ask h3{margin-bottom:14px}
 .options{display:grid;gap:10px;margin-bottom:14px}
 .options button,.sure button,.reveal,.me section>button,.grade button{min-height:48px;padding:12px 16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);text-align:left}
@@ -63,6 +69,8 @@ pre span{display:block;min-width:max-content}.add{background:light-dark(#d5e8fa,
 .lines [aria-pressed=true]{border-color:var(--ink)}.lines button:disabled{color:inherit;cursor:default}
 .lines .right{border-color:var(--ok);box-shadow:inset 5px 0 var(--ok)}.lines .wrong{border-color:var(--bad)}
 .wide{grid-column:1/-1}
+.lines.words button{min-width:0;white-space:normal}.lines.words code{font:inherit;font-size:16px}
+.situation{margin:0 0 12px}
 .unsure{color:var(--soft)!important}.sure{display:flex;flex-wrap:wrap;gap:10px}.sure[hidden]{display:none}.sure p{width:100%;margin:0;font-weight:700}.sure button{flex:1;text-align:center;font-weight:700}
 .reveal,.me section>button{font-weight:700;color:var(--link);border-color:var(--link);text-align:center;width:100%;margin-bottom:14px}
 textarea,input,select{width:100%;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:11px 12px;margin:6px 0 14px;min-height:48px}label{font-weight:700}.ask label{font-weight:inherit}
@@ -82,6 +90,7 @@ textarea,input,select{width:100%;border:2px solid var(--line);border-radius:8px;
 .switches{display:flex;gap:10px;margin-top:8px}.switches button{flex:1;min-height:48px;border:0;border-radius:8px;background:#fff;color:#10202e;font-weight:700}.switches [aria-pressed=true]{background:var(--on)}
 figcaption{font-size:15px;margin-top:10px;text-align:center}
 footer{border-top:1px solid var(--line);padding-block:18px 32px;color:var(--soft);font-size:15px}
+@media(min-width:680px){.flow{grid-template-columns:repeat(3,1fr)}.flow li{display:grid;grid-template-rows:1fr auto}.flow li+li::before{left:-20px;top:auto;bottom:16px;margin:0;border:9px solid transparent;border-left:14px solid var(--on);border-right:0}}
 @media(min-width:760px){.hero{grid-template-columns:1fr 1.05fr;gap:44px}.cols{grid-template-columns:1fr 1fr}.field{padding-block:36px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(hover:hover){.options button:hover:enabled,.lines button:hover:enabled,.sure button:hover,.grade button:hover{border-color:var(--link)}}

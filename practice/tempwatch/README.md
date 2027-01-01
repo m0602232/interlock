@@ -1,6 +1,6 @@
 # tempwatch
 
-Reads temperatures from a file and warns when a workshop gets too hot. It is a small practice project for the [Interlock](https://m0602232.github.io/interlock/) missions.
+Warns when a machine's electronics cabinet gets too hot. A sensor in the cabinet adds a line to a file every five minutes, and tempwatch prints OK or TOO HOT for each one. It is a small practice project for the [Interlock](https://m0602232.github.io/interlock/) missions.
 
 You need Python 3.11 or newer, and nothing else.
 

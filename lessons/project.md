@@ -3,6 +3,8 @@ id: project
 title: Find your way around any project
 short: Projects
 minutes: 6
+example: tempwatch
+scene: "You have just found tempwatch on GitHub and think it could be useful in your workshop. You have never seen its files before."
 can: open an unfamiliar project and judge whether to build on it
 yours:
   machine: Try this on LinuxCNC's own repository. Find the workflow files and see what every proposed change must pass.
@@ -11,7 +13,8 @@ yours:
 questions:
   - id: what-runs
     kind: line
-    ask: Someone proposes a change, and checks start by themselves. Tap the file that decides what those checks are.
+    scene: "These are the files of tempwatch. Each time someone proposes a change to it, automatic checks start, for example a test run."
+    ask: "Tap the file that says which checks start, and when."
     code: |
       README.md
       CONTRIBUTING.md
@@ -20,33 +23,36 @@ questions:
       src/tempwatch.py
       tests/test_tempwatch.py
     answer: 4
-    why: GitHub reads the files in .github/workflows and runs them on every proposed change. The tests folder holds the tests, but the workflow decides which of them run, and when.
+    why: "GitHub, the website that holds the project, reads the files in .github/workflows and runs them on every proposed change. The tests folder holds the tests, but the workflow decides which of them run, and when."
     card: workflows
   - id: alive
-    ask: You have ten minutes to judge whether a project is safe to depend on. What tells you most?
+    scene: "You want to run tempwatch in your workshop for years. You have ten minutes to judge whether someone will still fix it when it breaks."
+    ask: "What tells you most?"
     options:
-      - How recent issues and pull requests were answered
-      - How many stars it has, compared with similar projects
-      - How complete its README and website are
+      - "How recently its issues and pull requests were answered"
+      - "How many stars it has, compared with similar projects"
+      - "How complete its README and website are"
     answer: 1
     why: Stars and a fine website can outlive the people who did the work. Answers from last month show that someone is still there.
     card: alive
   - id: pinned
-    ask: paho-mqtt has since reached version 2.2. What does a new user get when they install this project?
+    scene: "This is that other program's dependency list. Suppose the newest versions are now pyserial 3.7 and paho-mqtt 2.2."
+    ask: "What does a new user get when they install the program today?"
     code: |
       dependencies = [
         "pyserial>=3.5",
         "paho-mqtt==1.6.1",
       ]
     options:
-      - paho-mqtt 1.6.1, and the newest pyserial from 3.5 up
-      - The newest version of both, since newer ones include the old
-      - Exactly pyserial 3.5 and paho-mqtt 1.6.1
+      - "pyserial 3.7 and paho-mqtt 1.6.1"
+      - "pyserial 3.7 and paho-mqtt 2.2"
+      - "pyserial 3.5 and paho-mqtt 1.6.1"
     answer: 1
-    why: Two equals signs mean exactly this version. The other sign means this version or any newer one.
+    why: "Two equals signs mean exactly this version. The other sign means this version or any newer one, and the installer normally takes the newest."
     card: pinned
   - id: no-such-file
-    ask: An AI gives you a tour of the project above. It says the alarm logic is in alarm.py at line 40. There is no alarm.py. What do you make of it?
+    scene: "An AI gives you a tour of tempwatch. It says: \"The decision to print TOO HOT is made in alarm.py, line 40.\" You look through all the files, and there is no alarm.py."
+    ask: "What do you make of it?"
     options:
       - Its other claims about the project need checking too
       - The file is created when the project is installed
@@ -56,19 +62,19 @@ questions:
     card: quote-lines
   - id: own-words
     kind: explain
-    ask: You found a project that could run part of your workshop. What do you look at before you depend on it?
+    ask: "You found a program on GitHub that could run part of your workshop. What do you look at before you depend on it?"
     model: Whether someone still answers issues, which licence it has, what it depends on, whether it has tests that run by themselves, and whether others report the problem I would have. Then I try it on something that doesn't matter.
     card: alive
 cards:
   - id: workflows
-    front: Where do you look to see what GitHub runs on every proposed change?
+    front: "A project is on GitHub, and automatic checks start each time someone proposes a change. In which folder do you see which checks start, and when?"
     back: In the .github/workflows folder.
   - id: alive
-    front: A project has 9,000 stars, and its last answered issue is two years old. What is the risk?
+    front: "You want to depend on a program from GitHub. It has 9,000 stars. People still report problems, but nobody has answered for two years. What is the risk?"
     back: Nobody may be there to fix it. Stars show past interest, not present care.
   - id: pinned
-    front: A project lists "paho-mqtt==1.6.1". What is good about that, and what is bad?
-    back: Good, it keeps working the same way. Bad, it gets no fixes until someone raises the number.
+    front: "A program needs paho-mqtt, which is code written by someone else. Its dependency list says \"paho-mqtt==1.6.1\". What is good about that, and what is bad?"
+    back: "Good: everyone gets exactly this version, so it keeps working the same way. Bad: it gets no fixes until someone raises the number."
   - id: quote-lines
     front: How do you make an AI's tour of a project easy to check?
     back: Ask for the file and line behind every claim, then open a few of them.
@@ -78,7 +84,7 @@ sources:
 ---
 ## Every project has the same skeleton
 
-Home automation, 3D printers, machine control: once you know the skeleton, a new project stops being a wall of files. Guess first.
+Home automation, 3D printers, machine control: once you know the skeleton, a new project stops being a wall of files. Guess first, and read the explanation afterwards.
 
 [[ask:what-runs]]
 
@@ -87,7 +93,7 @@ Home automation, 3D printers, machine control: once you know the skeleton, a new
 ```text
 README          what it is for
 CONTRIBUTING    how to send help
-LICENSE         what you may do
+LICENSE         what you may do with it
 pyproject.toml  what it depends on
 src/            the program itself
 tests/          what must keep working
@@ -95,6 +101,8 @@ tests/          what must keep working
 ```
 
 Names vary. `pyproject.toml` is for Python. Projects in other languages have `package.json`, `Cargo.toml` or `platformio.ini`, and they do the same job.
+
+Many projects live on **GitHub**, a website for sharing them. An **issue** there is a reported problem or a question. A **pull request** is a proposed change. **Stars** are like bookmarks: people click one to show interest.
 
 :::simpler
 Think of a machine you have never seen. You look for the nameplate, the manual, the wiring diagram and the service log before you look inside. A project has all four.
@@ -106,17 +114,19 @@ Think of a machine you have never seen. You look for the nameplate, the manual, 
 
 ## What it stands on
 
-Few programs stand alone. A **dependency** is someone else's code that this project needs.
+Few programs stand alone. A **dependency** is someone else's code that a project needs. A file such as `pyproject.toml` lists them, often with version numbers.
+
+tempwatch needs none, so take another program for a moment. It sends sensor readings over the network, and it needs two: **pyserial** talks to devices on a cable, and **paho-mqtt** sends messages.
 
 [[ask:pinned]]
 
 :::deeper
-The pin in this example has a real reason. paho-mqtt 2 changed how programs receive messages, so programs written for version 1 stopped working. Many projects also keep a **lock file**, which records the exact version of everything, including what the dependencies depend on.
+Fixing one exact version is called **pinning**. Here it has a real reason. paho-mqtt 2 changed how programs receive messages, so many programs written for version 1 stopped working. Many projects also keep a **lock file**, which records the exact version of everything, including what the dependencies depend on.
 :::
 
 ## Let an AI give the tour
 
-This is one of the best uses of an AI agent, if you can check what it says.
+This is one of the best uses of an AI agent, if you can check what it says. An **agent** is an AI that can open the files on your computer itself. Open the project's folder in it, and send this. Point 3 fits tempwatch, so change it for other projects.
 
 ```prompt
 Read this project before you answer. Tell me:

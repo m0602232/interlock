@@ -43,7 +43,7 @@ jobs:
       - name: Gather the files and stamp the version
         run: |
           mkdir site
-          cp -r index.html style.css sw.js manifest.webmanifest app vendor fonts icons lessons missions checks site/
+          cp -r index.html style.css sw.js manifest.webmanifest app vendor fonts icons examples lessons missions checks site/
           sed -i "s/const VERSION = 'local'/const VERSION = '${GITHUB_SHA::8}'/" site/sw.js
           grep -q "${GITHUB_SHA::8}" site/sw.js
       - uses: actions/upload-pages-artifact@v5

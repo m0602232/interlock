@@ -3,6 +3,8 @@ id: verify
 title: Check what the AI did
 short: Checking
 minutes: 9
+example: tempwatch
+scene: "When the sensor cable came loose, tempwatch said OK although the temperature was missing. You asked an AI agent to make it print NO READING instead. The agent says it's done. Your job is to find out whether that's true."
 can: find the faults in a change that looks finished
 yours:
   machine: For anything that moves, add one more step. Simulate it, then run it without motor power, then slowly.
@@ -10,7 +12,7 @@ yours:
   tool: Ask a friend to use it without help. They will find the cases that you and the AI both missed.
 questions:
   - id: zero
-    ask: The agent says "Missing readings now print NO READING". Which reading does this new code handle wrongly?
+    ask: "The limit is 45. For which reading does this new code print the wrong thing?"
     code: |
       def check(temperature, limit):
           if not temperature:
@@ -29,16 +31,18 @@ questions:
       3: That one works. It's the case that was asked for, which is why the fault beside it is easy to miss.
     card: zero
   - id: red-first
-    ask: The agent adds a test for the fix, and the test passes. How do you find out whether it really tests the fix?
+    scene: "The agent repaired the missing reading and added a test for it. The test passes. You still have the old code, from before the repair."
+    ask: "How do you find out whether the test really checks the repair?"
     options:
-      - Run it against the old code, where it should fail
-      - Run it several times, to see that it always passes
-      - Have a second AI read the test and confirm it
+      - "Run it against the old code, where it should fail"
+      - "Run it several times, to see that it always passes"
+      - "Have a second AI read the test and confirm it"
     answer: 1
     why: A test that passes with and without the fix says nothing about the fix. Seeing it fail once is the cheapest proof there is.
     card: red-first
   - id: invented
-    ask: The agent writes csv.DictReader(file, skip_blank=True) and says that skip_blank is a standard option. What settles it?
+    scene: "The agent writes csv.DictReader(file, skip_blank=True) and says that skip_blank is a standard option. You have never seen it."
+    ask: "What settles it?"
     options:
       - Running that line, or reading Python's own documentation
       - Asking the agent whether it is sure about the option
@@ -48,7 +52,7 @@ questions:
     card: invented
   - id: side-change
     kind: line
-    ask: You asked for a TOO COLD warning. Tap the line that you would question first.
+    ask: "Tap the line that changes something you didn't ask for."
     code: |
       -def check(temperature, limit):
       +def check(temperature, limit, cold_limit):
@@ -64,7 +68,8 @@ questions:
     card: minus-lines
   - id: own-words
     kind: explain
-    ask: The agent says "Done. All 5 tests pass." What do you do before you accept it?
+    scene: "You asked an agent to make tempwatch print NO READING when a temperature is missing. It says: \"Done. All 5 tests pass.\" One of the five is new."
+    ask: "What do you do before you accept it?"
     model: I read the whole diff and look for changes I didn't ask for. I check that the new test fails on the old code. I run the program myself with an empty reading, a zero and a normal value. Then I commit.
     card: done
 cards:
@@ -72,30 +77,30 @@ cards:
     front: Code should handle a missing number. Which real number do you always test as well?
     back: Zero. Many languages treat it like "nothing".
   - id: red-first
-    front: How do you prove that a new test is worth anything?
-    back: See it fail on the old code.
+    front: "An AI agent repairs a bug and adds a test, which passes. How do you prove that the test is worth anything?"
+    back: "Run it on the code from before the repair. There it must fail."
   - id: invented
-    front: Two AIs agree that an option exists. Is that proof?
+    front: "Two AIs agree that a Python function has a certain option. Is that proof?"
     back: No. Run it, or read the official documentation.
   - id: minus-lines
-    front: Which lines in a diff deserve the slowest reading?
-    back: The removed and changed ones. They had a reason once.
+    front: "A diff shows what a change adds and removes. Which lines are easy to overlook, and why should you read them slowly?"
+    back: "The removed and changed ones. They had a reason once."
   - id: done
-    front: '"All tests pass." What is your next question?'
-    back: What don't they test?
+    front: "An AI agent says \"All tests pass.\" Why is that not enough?"
+    back: "Tests only check the cases that somebody wrote down. Ask what they don't test, and try that yourself."
 sources:
   - https://docs.python.org/3/library/stdtypes.html#truth-value-testing
   - https://docs.python.org/3/library/csv.html
 ---
 ## It looks finished
 
-The agent has fixed the unplugged sensor. `to_number` now gives `None`, Python's word for "nothing", and `check` has two new lines.
+In the new version, a missing temperature arrives as `None`, Python's word for "nothing". The part below decides what to print. Its two lines about NO READING are new. Everything else must work as before.
 
 [[ask:zero]]
 
 ## Four checks, in this order
 
-1. **Scope:** did it change only what I asked for?
+1. **Scope:** did it change only what I asked for? Read the **diff**, the list of all changed lines.
 2. **Run:** does it work when I try it myself?
 3. **Edges:** nothing, zero, the exact limit, far too much.
 4. **Proof:** is there a test that fails without the change?
@@ -108,13 +113,21 @@ You do the same with a part from a new supplier. Is it the part I ordered? Does 
 
 ## Does the test test anything?
 
+A **test** is a small piece of code. It runs part of the program with a known input and compares the result with the right answer. If they match, the test passes.
+
 [[ask:red-first]]
 
 ## Things that don't exist
 
+Next, you want tempwatch to skip blank lines in its file. Python has a ready-made reader for such files, called `csv.DictReader`. In the brackets you give it the file, and options if you need them.
+
 [[ask:invented]]
 
 ## Beside the real change
+
+Another job for the agent: print TOO COLD below a new limit, `cold_limit`. That is all you asked for. Today, exactly 45 degrees is still OK.
+
+This is the **diff**. A minus marks a line that was removed, and a plus marks a line that was added. To keep it short, the part about NO READING is left out. The rest of the program already hands over `cold_limit` correctly.
 
 [[ask:side-change]]
 

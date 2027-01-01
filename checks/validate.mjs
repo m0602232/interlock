@@ -10,6 +10,7 @@ const lessonPaths = all('lessons'), missionPaths = all('missions');
 const listed = [...all('start'), ...lessonPaths, ...missionPaths, ...all('final')];
 const ids = new Map();
 
+const exampleIds = index.examples.map(p => parseLesson(readFileSync(p, 'utf8')).id);
 for (const dir of ['lessons', 'missions', 'checks'])
   for (const f of readdirSync(dir)) if (f.endsWith('.md') && !listed.includes(`${dir}/${f}`)) problems.push(`${dir}/${f}: not listed in lessons/index.json, so nobody will see it`);
 
@@ -24,6 +25,9 @@ for (const path of listed) {
   if (!/^[a-z0-9-]+$/.test(l.id ?? '')) say(`id "${l.id}" may only have small letters, numbers and hyphens`);
   if (ids.has(l.id)) say(`id "${l.id}" is already used by ${ids.get(l.id)}`);
   ids.set(l.id, path);
+  if (l.example && !exampleIds.includes(l.example)) say(`example "${l.example}" doesn't exist in examples/`);
+  if (l.example && !l.scene) say('has an example but no "scene": say what has happened and what the learner wants');
+  if (!check && !l.example) for (const id of exampleIds) if (readFileSync(path, 'utf8').includes(id)) say(`mentions ${id} without introducing it. Add "example: ${id}" at the top`);
   if (!l.screens.length) say('has no text. Start each screen with "## Heading"');
   if (lesson) for (const g of ['machine', 'sensor', 'tool']) if (!l.yours?.[g]) say(`"yours" has no line for "${g}"`);
 

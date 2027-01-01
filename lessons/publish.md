@@ -3,6 +3,8 @@ id: publish
 title: Share it so others can use it
 short: Publishing
 minutes: 7
+example: tempwatch
+scene: "Imagine that you wrote tempwatch. It works in your workshop, and you want to put it on GitHub so that others can use it."
 can: publish a project with a licence, a version and no secrets
 yours:
   machine: A machine setup is worth sharing too. Say which machine it's for, and that others must check every limit.
@@ -10,7 +12,8 @@ yours:
   tool: Publish early and small. A tool that does one thing with a clear README beats a big one without.
 questions:
   - id: no-licence
-    ask: You find just the code you need in a public repository. It has no licence. May you build it into your own published tool?
+    scene: "You find just the code you need in someone's public repository. It has no licence."
+    ask: "May you build it into tempwatch and publish that?"
     options:
       - No, not without permission from the author
       - Yes, if I name the author and link to the original
@@ -19,16 +22,18 @@ questions:
     why: Being able to read something doesn't give you the right to reuse it. Without a licence the author keeps all rights. Open an issue and ask for one. Many have just forgotten.
     card: no-licence
   - id: gpl
-    ask: You copy a function from a GPL-3.0 project into your tool, which you planned to publish under MIT. What is the clean solution?
+    scene: "You copy a function, a named piece of a program, from a GPL-3.0 project into tempwatch. You planned to publish tempwatch under MIT."
+    ask: "What is the clean solution?"
     options:
-      - Publish the combined tool under GPL-3.0
-      - Keep MIT, and name the source in the README
-      - Keep MIT, and have an AI reword the function
+      - "Publish tempwatch under GPL-3.0"
+      - "Keep MIT, and name the source in the README"
+      - "Keep MIT, and have an AI reword the function"
     answer: 1
     why: The GPL lets you use the code if what you publish with it is also under the GPL. Credit doesn't change that, and a reworded copy is still based on the original. You can also write your own, or ask the author.
     card: gpl
   - id: version
-    ask: tempwatch is at 1.4.2. You rename the setting limit to hot_limit, so old settings files stop working. What is the next version?
+    scene: "You rename the setting limit to hot_limit. After the update, tempwatch stops working for everyone until they edit their settings file."
+    ask: "Which next version number warns them best?"
     options:
       - 2.0.0
       - 1.5.0
@@ -37,7 +42,8 @@ questions:
     why: Many projects number versions as breaking, new, fixed. People's files stop working, so the first number goes up, however small the edit was.
     card: version
   - id: leaked
-    ask: You find your home automation's access token in a commit from last month. The repository is public. What comes first?
+    scene: "You also have a public repository for your home automation. In a commit, a saved step from last month, you find the token that lets programs control your home."
+    ask: "What do you do first?"
     options:
       - Cancel that token, and create a new one
       - Delete the line, and commit the change
@@ -50,8 +56,9 @@ questions:
     card: leaked
   - id: own-words
     kind: explain
-    ask: Write the first three sentences of a README for tempwatch.
-    model: '"tempwatch reads temperatures from a file and warns when a workshop gets too hot. You need Python 3.11 or newer and nothing else. It is not a fire alarm: if the computer stops, so do the warnings." It says what it does, what you need, and where its limits are.'
+    scene: "Someone finds tempwatch on GitHub. They have never heard of it and want to know whether to try it."
+    ask: "Write the first three sentences of its README."
+    model: "\"tempwatch warns you when a machine's electronics cabinet gets too hot. It reads temperatures from a file, and needs only Python 3.11 or newer. It is not a safety device: if the PC stops, so do the warnings.\" It says what it does, what you need, and where its limits are."
     card: readme
 cards:
   - id: no-licence
@@ -76,12 +83,17 @@ sources:
 ---
 ## Public is not the same as free to use
 
+Before you publish tempwatch, you look at what others have shared. A public **repository** on GitHub is a project that anyone can open and read. A **licence** is a text in which the author says what others may do with it.
+
 [[ask:no-licence]]
 
 ## Licences in one minute
 
+MIT, Apache and GPL are names of common licences. A number such as 3.0 is the version of the licence.
+
 ```text
-MIT, Apache  use it, keep my notice
+MIT, Apache  use it, keep the author's
+             name and licence text
 GPL          use it, and share what you
              publish on the same terms
 no licence   look, don't use
@@ -99,6 +111,10 @@ Who owns what an AI writes is still unsettled in many countries. Some projects w
 
 A **release** is a version you stand behind, with a number and a note of what changed.
 
+tempwatch is at version 1.4.2. Those are three separate numbers. For each release you decide which one goes up, and the numbers after it go back to 0.
+
+Each user sets the temperature limit in their own file, `settings.toml`, with the line `limit = 45`.
+
 [[ask:version]]
 
 :::simpler
@@ -107,7 +123,7 @@ The last number says "safe to update". The middle one says "there is something n
 
 ## Keep secrets out
 
-Passwords and tokens belong in a file that Git ignores. List that file in `.gitignore`, and publish an example with made-up values.
+A **token** is a long password for programs. Passwords and tokens belong in a file of their own that is never published. Write that file's name in `.gitignore`, the list of files that Git must leave alone. Publish an example file with made-up values instead.
 
 [[ask:leaked]]
 
@@ -116,12 +132,22 @@ Passwords and tokens belong in a file that Git ignores. List that file in `.giti
 ```text
 GitHub release  files of any kind
 PyPI            Python tools
-HACS            Home Assistant add-ons
+HACS            Home Assistant extras
 forums          your first users
 ```
+
+PyPI is the public collection from which Python users install packages. HACS is a community store for Home Assistant, a home automation program.
 
 Start with GitHub. Add the others when somebody asks for them.
 
 ## Say it yourself
+
+A **README** is the text that people see first on a project's page. This is what you know about tempwatch:
+
+- It reads times and temperatures from a file, and prints OK, TOO HOT or NO READING.
+- It needs Python 3.11 or newer, and no other packages.
+- The limit is in `settings.toml`.
+- It runs on an ordinary PC. If the PC stops, tempwatch stops too.
+- It has five tests, and you wrote it in two evenings.
 
 [[ask:own-words]]

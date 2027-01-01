@@ -19,6 +19,7 @@ Everything is taught in simulation. Finishing it doesn't qualify anyone to commi
 | Folder | What is in it |
 |---|---|
 | `lessons/` | One text file per lesson. `index.json` sets the phases and the order |
+| `examples/` | The introduction to the example program that lessons share |
 | `missions/` | The PC missions |
 | `checks/` | The starting checks, the final checks, and `validate.mjs`, which checks every file |
 | `practice/` | A small program with a real bug, for the PC missions |

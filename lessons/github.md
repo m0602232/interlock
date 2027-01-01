@@ -3,6 +3,8 @@ id: github
 title: How a change gets accepted
 short: GitHub
 minutes: 8
+example: tempwatch
+scene: "You use tempwatch and have found a fault. When the sensor cable comes loose, the temperature is missing from the file, and tempwatch still says OK. You want to get this fixed in the original project, which belongs to someone else."
 can: take a change from a problem to an accepted pull request
 yours:
   machine: LinuxCNC takes changes through GitHub in this same way. A first-hand bug report is as welcome as code.
@@ -10,17 +12,20 @@ yours:
   tool: Use branches and pull requests in your own project too. An AI's work then always waits for your review.
 questions:
   - id: big-feature
-    ask: You want to add a large feature to a project you have never contributed to. What gives it the best chance?
+    scene: "Besides the fix, you would like tempwatch to draw graphs, which is a large new feature. The owners don't know you."
+    ask: "What gives it the best chance of being accepted?"
     options:
       - Ask in an issue whether they want it, before you build it
       - Build and test all of it first, so there is something to judge
       - Publish your own version, and link to it from an issue
     answer: 1
-    why: The people who accept it must also look after it for years. A finished feature that nobody wanted is refused just as often as a bad one.
+    why: "The people who accept it must also look after it for years. If they don't want the feature, they will refuse it, however well it is built."
     card: ask-first
   - id: guess-line
     kind: line
-    ask: This is a good bug report with one weak line. Tap the line that is a guess and not something the person saw.
+    scene: "Someone sent this bug report about tempwatch. It is good, but one line is weak."
+    ask: "Tap the line that states a cause as a fact, although the person is only guessing."
+    lang: "words"
     code: |
       tempwatch 1.2, Windows 11, Python 3.13
       I started it and then pulled out the sensor cable
@@ -28,10 +33,11 @@ questions:
       The CSV library can't handle unplugged sensors
       I expected a warning that the reading is missing
     answer: 4
-    why: The other lines are facts or a wish. This one is a theory, and here it is wrong. A theory is welcome if you mark it as one.
+    why: "The other lines say what was used, done, seen or expected. This one is a theory, and here it is wrong: the library reads the empty value correctly, and tempwatch then counts it as 0 degrees. A theory is welcome if you mark it as one."
     card: report
   - id: red-check
-    ask: Your pull request changes one line of documentation. An automatic check fails in a file you never touched. What do you do first?
+    scene: "You sent tempwatch a pull request that corrects one line in its manual. An automatic check turns red, and the failure is in a program file you never touched."
+    ask: "What do you do first?"
     options:
       - Read the check's log, and see whether the main branch fails too
       - Fix the other file as well, so that the check can pass
@@ -40,17 +46,19 @@ questions:
     why: The log tells you what failed. If the main branch fails in the same way, say so in a comment. An unrelated fix only makes your change harder to review.
     card: red-check
   - id: undo
-    ask: A change was merged yesterday, and others already have it. It turns out to be wrong. What is the normal way back?
+    scene: "A change to tempwatch was merged yesterday, and others already have it. It turns out to be wrong."
+    ask: "What is the normal way back?"
     options:
       - git revert, which adds a new commit that undoes it
       - git restore, which brings back the last committed version
       - git reset, and then force the older history onto GitHub
     answer: 1
-    why: The bad change is the last committed version, so restore gives it right back. Forcing old history breaks the copy that everyone else has.
+    why: "restore only brings back what is already committed, and the bad change is part of that. Forcing old history onto GitHub breaks the copy that everyone else has. revert keeps the history and adds the correction on top."
     card: undo
   - id: own-words
     kind: explain
-    ask: Write the description for a pull request that makes tempwatch print NO READING when the sensor is unplugged. Two or three sentences.
+    scene: "You have fixed the fault. tempwatch used to count a missing temperature as 0 degrees and print OK. Now it prints NO READING. The owner knows nothing about this yet. You may decide how you tested it."
+    ask: "Write the description for your pull request, in two or three sentences."
     model: '"When the sensor is unplugged, the reading is empty and tempwatch printed OK. It now prints NO READING. I added a test for an empty reading and checked that real temperatures, including 0, work as before." It says why, what, and how you know.'
     card: description
 cards:
@@ -76,7 +84,9 @@ sources:
 ---
 ## Code is the easy part
 
-Most changes that get refused are refused for reasons that have nothing to do with code.
+tempwatch is shared on the website **GitHub**, like thousands of other programs. Anyone can offer a change, and the owners decide whether to accept it. Many refusals have little to do with the code.
+
+An **issue** is a public message on a project's page, about a problem or an idea.
 
 [[ask:big-feature]]
 
@@ -94,7 +104,7 @@ merge         now part of it all
 
 **Git** is the tool that keeps the history, on your own computer. **GitHub** is a website where projects keep that history in public, and where the talking happens. GitLab and Codeberg work in much the same way.
 
-You need a fork only where you aren't allowed to write. In your own project you start with a branch.
+You need a fork only where you aren't allowed to write. In your own project you start with a branch. The **main branch** is the accepted version, and a merge puts your branch into it.
 
 :::simpler
 Nobody writes in the original. You take a copy, mark your changes, and hand it in. The owner reads only the marks, asks about some of them, and then copies them into the original.
@@ -102,11 +112,13 @@ Nobody writes in the original. You take a copy, mark your changes, and hand it i
 
 ## A report people can act on
 
+Before anyone fixes the fault, they must understand it. tempwatch uses a **library**, which is ready-made code from someone else, to read the file. CSV is the file's format: values with commas between them.
+
 [[ask:guess-line]]
 
 ## When the check turns red
 
-Most projects test every pull request automatically. Red is normal, and it isn't a judgement of you.
+Many projects test every pull request automatically. Green means passed, red means failed. Each check keeps a **log**, which is the text it printed while it ran. Red is normal, and it isn't a judgement of you.
 
 [[ask:red-check]]
 
@@ -117,7 +129,7 @@ Every saved step can be undone. That is why it's safe to let an AI try things: c
 [[ask:undo]]
 
 :::deeper
-Something broke between two versions, with 60 commits between them? `git bisect` picks the middle one, you test it, and it halves the rest. Six tests are enough. An AI agent can run this for you, if you give it a command that fails when the fault is there.
+Something broke between two versions, with 60 commits between them? `git bisect` finds the commit that broke it. It picks the middle one, you test it, and it drops the half that can't be guilty. About six tests are enough. An AI agent can run this for you, if you give it a command that fails when the fault is there.
 :::
 
 ## Say it yourself

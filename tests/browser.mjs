@@ -32,7 +32,7 @@ async function takeCheck(id, choose) {
   const c = checkFile[id], levels = [];
   for (let n = 0; n < (c.adaptive ? 4 : c.questions.length); n++) {
     assert.match(await page.textContent('h1'), new RegExp(`^Task ${n + 1} of`));
-    const shown = (await page.textContent('.ask h3')).replace(/\W/g, ''), q = c.questions.find(x => x.ask.replace(/\W/g, '') === shown);
+    const shown = ((await page.locator('.situation').allTextContents()).join('') + await page.textContent('.ask h3')).replace(/\W/g, ''), q = c.questions.find(x => ((x.scene ?? '') + x.ask).replace(/\W/g, '') === shown);
     assert.ok(q, `question not recognised: ${shown}`); levels.push(q.level);
     await snap(`${id}-${q.id}`);
     await page.click(`[data-k="${choose(q, n)}"]`);
@@ -46,7 +46,7 @@ try {
   // Somebody new, somebody halfway, somebody experienced
   assert.deepEqual(await takeCheck('join-start', () => 0), [2, 1, 1, 1]);
   assert.match(await page.textContent('h1'), /from the beginning/); await snap('start-new');
-  await page.goto(`${url}#lesson-github`); await page.click('.next'); assert.ok(await page.locator('details.more').first().evaluate(d => d.open), 'simpler text should be open'); await page.click('button.back');
+  await page.goto(`${url}#lesson-github`); await page.click('.next'); assert.ok(await page.locator('details.more:not(.again)').first().evaluate(d => d.open), 'simpler text should be open'); await page.click('button.back');
   assert.deepEqual(await takeCheck('join-start', (q, n) => (n === 1 ? 0 : correct(q))), [2, 3, 2, 3]);
   assert.match(await page.textContent('h1'), /part of the way/); await snap('start-middle');
   assert.deepEqual(await takeCheck('join-start', correct), [2, 3, 3, 3]);
@@ -61,8 +61,11 @@ try {
   for (const ph of index.phases) for (const p of [...ph.lessons, ...ph.missions]) {
     const l = await read(p), kind = p.startsWith('missions') ? 'mission' : 'lesson';
     await page.goto(`${url}#${kind}-${l.id}`); await page.waitForSelector('.lesson');
+    // The example program is introduced on the first screen and stays one tap away
+    if (l.example) { assert.equal(await page.locator('.example .flow li').count(), 3); assert.match(await page.textContent('.example'), /metal cabinet/); assert.ok(await page.locator('.scene p').isVisible()); }
     for (let i = 0; i < l.screens.length; i++) {
       assert.equal(await page.textContent('h1'), l.screens[i].title);
+      if (l.example && i) { assert.equal(await page.locator('.again').count(), 1); assert.ok(!await page.locator('.again .flow').isVisible()); }
       for (const part of l.screens[i].parts.filter(x => x.type === 'ask')) {
         const q = l.questions.find(x => x.id === part.id);
         if (q.kind === 'explain') { await page.fill(`#say-${l.id}-${q.id}`, 'my words'); await page.click('.reveal'); await page.click('[data-g="1"]'); }

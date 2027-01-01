@@ -10,25 +10,26 @@ yours:
   tool: You will start and test your tool from here long before it has a window.
 questions:
   - id: prompt
-    ask: "The line says sam@pc:~/machine$ ls. Where is Sam?"
+    ask: "Which folder is Sam's terminal working in?"
+    scene: "The line says sam@pc:~/machine$ ls."
     options:
-      - In the folder machine, inside Sam's home folder
-      - In a folder named pc
-      - On a website named machine
+      - "The folder machine, inside Sam's home folder"
+      - "A folder named pc"
+      - "A folder on a website named machine"
     answer: 1
     why: The part between the colon and the dollar sign is the current folder. The ~ sign means your home folder.
     card: tilde
   - id: not-found
-    ask: What is the most useful next command?
+    ask: "Sam still wants to read the file. What is the most useful next command?"
     options:
-      - sudo cat machine.ini
-      - ls
-      - Reinstall LinuxCNC
+      - "sudo cat mill.ini, the same command as administrator"
+      - "ls"
+      - "A command that reinstalls LinuxCNC"
     answer: 2
     why: The file isn't in this folder under that name. ls shows what is really here. Admin rights can't read a file that doesn't exist.
     card: no-such-file
   - id: read-error
-    ask: Where is the mistake?
+    ask: "Where should they look for the mistake?"
     options:
       - In line 6 of typo.hal
       - LinuxCNC is not installed properly
@@ -37,7 +38,7 @@ questions:
     why: The message gives the file, then the line number, then the problem. The pin is called out, not output.
     card: error-parts
   - id: reset-config
-    ask: Your settings are broken. An AI suggests this to "reset" them. Do you run it?
+    ask: "One of your machine setups no longer works. An AI suggests the command above to \"reset\" your settings. Do you run it?"
     options:
       - Yes, it fixes the problem
       - No, it deletes every machine setup I have
@@ -61,10 +62,10 @@ cards:
     front: The terminal says "No such file or directory". What do you check first?
     back: Where you are (pwd) and what is there (ls).
   - id: error-parts
-    front: "What do the parts of this tell you? interlock.hal:4: Pin does not exist"
+    front: "LinuxCNC stops while it loads a wiring file, and shows \"interlock.hal:4: Pin does not exist\". What are the three parts of this message?"
     back: The file, the line number, and the problem.
   - id: rm
-    front: You want to start again with clean settings. What is safer than deleting the folder?
+    front: "Your LinuxCNC setups are in the folder ~/linuxcnc. You want to start again with clean settings. What is safer than deleting the folder?"
     back: Renaming it with mv, so that you can go back.
   - id: sudo
     front: What does sudo in front of a command change?
@@ -74,14 +75,16 @@ sources:
 ---
 ## Typing instead of clicking
 
-A terminal is a window where you type a command and get text back. AI tools use it all the time, so you need to read it even if you rarely write in it.
+A terminal is a window where you type a command and get text back. AI tools use it all the time, so it helps to be able to read it.
+
+Sam has a Linux PC that runs LinuxCNC, a program that controls CNC machines. Sam types `ls`, which lists the files in a folder:
 
 ```text
 sam@pc:~/machine$ ls
 interlock.hal  notes.txt
 ```
 
-The first line has the user, the computer, the current folder and then the command. The second line is the answer.
+The first line shows the user, the computer, the current folder and then the command. The second line is the answer.
 
 [[ask:prompt]]
 
@@ -95,14 +98,14 @@ cd ..       go back up one folder
 cat x.txt   show what x.txt contains
 ```
 
-Now Sam gets stuck:
+Another day, Sam wants to read the settings file of a small mill, and expects it in the folder `mill`. From here on, only the $ is shown before each command:
 
 ```text
 $ pwd
 /home/sam
-$ cd machine
-$ cat machine.ini
-cat: machine.ini: No such file or directory
+$ cd mill
+$ cat mill.ini
+cat: mill.ini: No such file or directory
 ```
 
 [[ask:not-found]]
@@ -113,7 +116,7 @@ The computer is like a helper who takes words literally and only looks in the ro
 
 ## Error messages are clues
 
-This is a real message from LinuxCNC:
+LinuxCNC reads its signal wiring from text files that end in `.hal`. They say, for example, which switch is connected to what. Someone wrote a file named `typo.hal`, and LinuxCNC answered with this real message:
 
 ```text
 typo.hal:6: Pin 'and2.0.output' does not exist
@@ -125,7 +128,9 @@ When you ask an AI for help, paste the **exact** message. "It doesn't work" leav
 
 ## Commands can destroy things
 
-`sudo` runs a command as administrator. `rm` deletes. Neither asks whether you are sure.
+`sudo` runs a command as administrator. It may ask for your password, but not whether the command is a good idea. `rm` deletes. With `-rf` it deletes a whole folder without asking.
+
+LinuxCNC normally keeps your own machine setups in the folder `linuxcnc`, inside your home folder. Look at this command:
 
 ```bash
 rm -rf ~/linuxcnc
@@ -140,7 +145,15 @@ A safer way to get the same clean start:
 mv ~/linuxcnc ~/linuxcnc-old
 ```
 
-`mv` moves or renames. If the fresh start doesn't help, rename it back.
+`mv` moves or renames. If the fresh start doesn't help, first move the new folder away, if there is one. Then give the old one its name back:
+
+```bash
+mv ~/linuxcnc ~/linuxcnc-new
+```
+
+```bash
+mv ~/linuxcnc-old ~/linuxcnc
+```
 :::
 
 ## Say it yourself

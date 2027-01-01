@@ -3,6 +3,8 @@ id: reading
 title: Follow code you didn't write
 short: Reading code
 minutes: 8
+example: tempwatch
+scene: "The sensor cable has come loose, so a temperature is missing from the file. tempwatch still says OK. You want to find out why, by reading its code."
 can: follow a value through code and find where it goes wrong
 yours:
   machine: Macros and machine scripts read the same way. Pick one value, such as a tool length, and follow it.
@@ -10,17 +12,18 @@ yours:
   tool: When an AI writes your tool, follow one value through it before you trust the rest.
 questions:
   - id: trace
-    ask: The sensor is unplugged at 14:10, so that row ends after the comma. What does the program print for it?
+    ask: "The sensor cable was loose at 14:10, so nothing comes after the comma in that row. What does tempwatch print for it?"
     options:
       - 14:10 OK
       - 14:10 TOO HOT
       - An error message, and then it stops
     answer: 1
-    why: An empty text can't become a number, so to_number gives 0.0. Zero is below 45, so the answer is OK. The program is calm because it has lost its sensor.
+    why: "An empty text can't become a number, so to_number gives 0.0. Zero is not above 45, so the answer is OK. The program is calm because it has lost its sensor."
     card: missing
   - id: where
     kind: line
-    ask: Tap the line that turns "no reading" into a temperature.
+    scene: "This part of tempwatch turns the text from the file into a number. When the cable is loose, the text is empty."
+    ask: "Tap the line that hands back a temperature anyway."
     code: |
       def to_number(text):
           try:
@@ -31,7 +34,8 @@ questions:
     why: The except part runs when the conversion fails. Someone wanted to avoid a crash and picked a number. From here on, nobody can tell a lost sensor from a real zero.
     card: except
   - id: forgets
-    ask: It is meant to warn once each time the workshop overheats. Instead it warns at every reading. Why?
+    scene: "You should get one message each time the cabinet gets too hot. Instead you get one for every reading above the limit."
+    ask: "What is wrong with the function?"
     code: |
       def should_warn(temperature, limit, already_warned):
           if temperature <= limit:
@@ -45,23 +49,24 @@ questions:
       - The comparison with the limit points the wrong way
       - return True comes before already_warned has been changed
     answer: 1
-    why: The names inside a function belong to the function. It changes its own copy, and the program outside never hears of it. Each line looks right, so you only find this by asking who remembers the value.
+    why: "The names inside a function belong to the function. It changes its own copy, and the main program never hears of it, so the next call starts with False again. Each line looks right. You only find this by asking who remembers the value."
     card: remembers
   - id: own-words
     kind: explain
-    ask: Explain why tempwatch says OK when the sensor is unplugged. Use no programming words.
+    scene: "tempwatch says OK when its sensor cable is loose."
+    ask: "Explain why to a friend who has never programmed. Use no programming words."
     model: When nothing comes from the sensor, the program writes down zero degrees instead of "I don't know". Zero is not too hot, so it reports that all is well.
     card: missing
 cards:
   - id: missing
-    front: A program gets no reading from a sensor. Which two things must it never do?
-    back: Invent a normal value, or stay silent about it.
+    front: "A program warns you when a machine gets too hot. Its sensor stops sending. Which two reactions of the program would hide the problem from you?"
+    back: "Putting in a normal-looking number, such as 0 or the last value. Or saying nothing at all."
   - id: except
-    front: What should you ask when you see "except" or "catch" in code?
+    front: "In code, \"except\" or \"catch\" marks what happens when a step fails. Which question do you ask when you see one?"
     back: What happens to the problem here? Is it handled, passed on or hidden?
   - id: remembers
-    front: A program should act once, but it repeats itself. What do you look for?
-    back: Where it remembers that it has already acted, and whether that memory survives to the next time.
+    front: "A program should send one warning when a machine gets too hot. It sends one at every reading above the limit. What do you look for in the code?"
+    back: "Where it remembers that it has already warned, and whether that memory survives until the next reading."
   - id: one-value
     front: You open 400 lines of unknown code. How do you start reading?
     back: Pick one value that matters, and follow it from where it comes in to where it is used.
@@ -71,7 +76,7 @@ sources:
 ---
 ## Don't read it from top to bottom
 
-Pick one value that matters and follow it. This is the heart of a small real program, which you will repair in the first PC mission:
+Pick one value that matters and follow it. This is the heart of tempwatch, slightly shortened:
 
 ```python
 def to_number(text):
@@ -86,11 +91,11 @@ def check(temperature, limit):
     return "OK"
 
 for row in csv.DictReader(file):
-    temperature = to_number(row["celsius"])
-    print(row["time"], check(temperature, 45))
+    value = to_number(row["celsius"])
+    print(row["time"], check(value, 45))
 ```
 
-It reads this file:
+`float` turns text into a number. `csv.DictReader` hands over the file one row at a time. This is the file, with the time first and the temperature after the comma:
 
 ```text
 time,celsius
@@ -100,7 +105,7 @@ time,celsius
 14:15,39.0
 ```
 
-Follow the third reading.
+Follow the reading from 14:10. If you don't know a word in the code, guess from its name.
 
 [[ask:trace]]
 
@@ -125,7 +130,13 @@ import name     borrow other code
 
 Other languages spell them differently, but the shapes are the same. You don't need to write them from memory. You need to notice when one is in the wrong place.
 
+Three small words help in the next task. `elif` means "otherwise, if". `not` turns yes into no. `True` and `False` are the program's yes and no.
+
 ## Who remembers?
+
+A new wish: tempwatch should also send a message to your phone, but only **once** each time the cabinet gets too hot. Someone has written a function for that.
+
+The main program sets `already_warned` to False when it starts. It calls the function for every new reading, and sends a message when the answer is True.
 
 [[ask:forgets]]
 
@@ -134,6 +145,8 @@ Two habits find this kind of fault quickly. Print the value on both sides of a s
 :::
 
 ## An AI as reading guide
+
+You don't have to follow every value by hand. Open the program's folder in an AI agent, or copy the code into an AI chat, and send this:
 
 ```prompt
 Walk one value through this code for me: an empty temperature reading.

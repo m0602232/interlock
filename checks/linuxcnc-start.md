@@ -8,17 +8,24 @@ questions:
   - id: units
     level: 1
     lesson: config
-    ask: An inch machine's INI file is copied for a metric machine, and only LINEAR_UNITS is changed. What about MAX_VELOCITY = 4?
+    scene: "LinuxCNC reads a machine's settings from its INI file. On an inch machine, MAX_VELOCITY = 4 meant 4 inches per second. You copy the file for a metric machine and change only LINEAR_UNITS, from inch to mm."
+    ask: "What about MAX_VELOCITY = 4 now?"
     options: ["It now means 4 mm per second", "It is converted to 101.6 mm per second", "It is ignored until the axis is homed"]
     answer: 1
     why: The numbers aren't converted. Every speed, acceleration and limit must be changed by hand.
   - id: log
     level: 1
     lesson: terminal
-    ask: "LinuxCNC prints: coolant.hal:12: Pin 'not.0.input' does not exist. What is the likely cause?"
+    scene: "You wrote coolant.hal to switch a coolant pump. LinuxCNC won't start and prints: coolant.hal:12: Pin 'not.0.input' does not exist. These are lines 10 to 13 of the file."
+    ask: "What is the likely cause?"
+    code: |
+      loadrt not
+      addf not.0 servo-thread
+      net tank-empty not.0.input
+      net tank-ok    not.0.out
     options: ["The pin's name is misspelled in line 12", "The not component isn't installed", "Line 12 runs before the thread has started"]
     answer: 1
-    why: The component was found, but it has no pin of that name. It is called not.0.in.
+    why: "Line 10 loaded the part called not, and nothing complained. But that part has no pin with this name. It is called not.0.in."
   - id: window
     level: 1
     lesson: running
@@ -29,7 +36,8 @@ questions:
   - id: pump
     level: 2
     lesson: hal
-    ask: A pump is requested, and tank-empty is FALSE. What is pump-run?
+    scene: "These lines of a HAL file decide whether a coolant pump runs. Other lines set tank-empty and pump-request. Since the start, pump-request has been TRUE and tank-empty has been FALSE."
+    ask: "What is pump-run?"
     code: |
       loadrt not
       loadrt and2
@@ -45,14 +53,16 @@ questions:
   - id: false-alarms
     level: 2
     lesson: hal
-    ask: An alarm joins overheat and low-pressure with or2. Against false alarms, an AI changes it to and2. What happens?
+    scene: "A machine has two warning signals, overheat and low-pressure. Each is TRUE while its problem is present. In HAL, or2 joins them into one alarm. There were too many false alarms, so an AI replaced or2 with and2."
+    ask: "What happens now?"
     options: ["Only both problems at once give an alarm", "The first problem is ignored, and the second gives an alarm", "An alarm is given when neither problem is present"]
     answer: 1
     why: The false alarms go away, and so do most of the real ones.
   - id: second-gate
     level: 3
     lesson: hal
-    ask: All three inputs are TRUE. What is spindle-permit?
+    scene: "These HAL lines decide whether a spindle may turn. All the lines for the two gates are shown. Only the three inputs, door-closed, start-request and lube-ok, are set elsewhere. All three are TRUE."
+    ask: "What is spindle-permit?"
     code: |
       loadrt and2 count=2
       addf and2.0 slow
@@ -67,7 +77,8 @@ questions:
   - id: reclose
     level: 3
     lesson: hal
-    ask: A spindle permit is door-closed AND start-request. Start stays requested while someone opens the door and closes it again. What is the problem?
+    scene: "On a milling machine, the spindle turns whenever its permit signal is TRUE. The permit is door-closed AND start-request. While start-request stays TRUE, someone opens the door and closes it again."
+    ask: "What is the problem?"
     options: ["The spindle can restart when the door closes", "The spindle keeps turning while the door is open", "The permit stays FALSE until HAL is reloaded"]
     answer: 1
     why: The circuit has no memory. It should need a new, deliberate start.
@@ -75,7 +86,8 @@ questions:
     level: 3
     lesson: hal
     kind: line
-    ask: The pump must run only when the tank is NOT empty. Tap the line that makes it do the opposite.
+    scene: "These HAL lines switch a coolant pump. It must run only on request, and only when the tank is NOT empty."
+    ask: "Tap the line that makes it do the opposite for the tank."
     code: |
       loadrt and2
       addf and2.0 slow
