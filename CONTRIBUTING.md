@@ -39,7 +39,9 @@ Questions come in three kinds: options (the normal one), `kind: line`, where the
 ## Starting checks and final checks
 
 - A starting check has `before:`, a question about experience. `new:` lists the lessons that can't be skipped after that answer.
-- It has two tasks for each lesson, `level: 1` and a harder `level: 2`. Only two right answers that the reader was sure about put a lesson aside.
+- In both kinds, people have read nothing before the task. The `scene` says what the program is for, what has happened and what each special word means. Don't count on them knowing tempwatch.
+- A task with code has `read:`, a list of what its parts mean, including every name that the code makes up. Explain the language there, but not the answer.
+- A starting check has two tasks for each lesson, `level: 1` and a harder `level: 2`. Only two right answers that the reader was sure about put a lesson aside.
 - Every task in a final check names its `lesson`, so that the app can suggest it again.
 - Write the right option so that it isn't the longest or the most careful one. The checks stop you if that happens too often.
 - A "Say it yourself" question lists its `points`, so that people compare their answer point by point.

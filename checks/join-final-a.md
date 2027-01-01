@@ -6,8 +6,13 @@ minutes: 8
 questions:
   - id: last-value
     lesson: reading
-    scene: "A display shows the temperature in a workshop. Readings arrive as text, such as \"23.5\". When the sensor fails, the text is \"ERR\". The display should get through a short failure with the last good reading. After an hour at about 24 degrees, the sensor breaks for good."
-    ask: "What happens?"
+    scene: "A display on the wall shows the temperature in a workshop. The sensor sends each temperature as text, such as \"23.5\". When the sensor fails, it sends \"ERR\" instead. During a short failure, the display should go on showing the last good temperature. After an hour at about 24 degrees, the sensor breaks for good."
+    ask: "What does the display show from then on?"
+    read:
+      - "`for text in readings:` repeats the indented lines for each text that the sensor sends. `text` is the newest one."
+      - "`float(text)` turns the text into a number. With \"ERR\" it fails."
+      - "`except ValueError:` says what to do when that fails. `pass` means: do nothing."
+      - "`show(last)` puts the number on the display."
     code: |
       last = 21.0
       for text in readings:
@@ -16,14 +21,20 @@ questions:
           except ValueError:
               pass
           show(last)
-    options: ["It shows the last good value for ever", "It shows 21.0 from then on", "It stops with an error"]
+    options:
+      - "The last good temperature, for ever"
+      - "21.0 degrees"
+      - "An error message"
     answer: 1
     why: The plan B is to do nothing, so the old value stays. It looks alive, and that is the danger. It should also show how old the value is.
   - id: pump-diff
     lesson: verify
     kind: line
-    scene: "These settings belong to a program that runs a coolant pump in short bursts. You asked an agent to make the pause 30 minutes instead of 10. This is its change."
+    scene: "A program runs a coolant pump in short bursts, with a pause after each one. These are its settings. You asked an AI agent to make the pause 30 minutes instead of 10, and this is its change. Lines with a minus were removed, and lines with a plus are new."
     ask: "Tap the line you would question."
+    read:
+      - "`run_seconds` is how long each burst lasts."
+      - "`stop_when_dry` says whether the pump stops when its tank is empty. `true` means yes, and `false` means no."
     lang: diff
     code: |2
        [pump]

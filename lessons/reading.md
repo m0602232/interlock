@@ -99,7 +99,7 @@ for row in csv.DictReader(file):
     print(row["time"], check(value, 45))
 ```
 
-`float` turns text into a number. `csv.DictReader` hands over the file one row at a time. This is the file, with the time first and the temperature after the comma:
+`float` turns text into a number. `csv.DictReader` hands over the file one row at a time. The line `for row in ...` gives each of them the name `row`, so `row["celsius"]` is the temperature in the current row. This is the file, with the time first and the temperature after the comma:
 
 ```text
 time,celsius

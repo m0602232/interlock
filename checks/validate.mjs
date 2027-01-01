@@ -51,6 +51,9 @@ for (const path of listed) {
       for (const k of Object.keys(q.wrong ?? {})) if (!(q.options?.[k - 1]) || +k === q.answer) say(`${at}: "wrong" explains option ${k}, which isn't a wrong option`);
       if (!q.why) say(`${at} has no "why"`);
     }
+    if (check && !q.scene) say(`${at} needs a "scene". In a check people have read nothing before it, so say what the program is for and what has happened`);
+    if (check && q.code && !(q.read?.length)) say(`${at} shows code, so it needs "read", a list of what its parts mean`);
+    if (/\bfor \w in\b/.test(q.code ?? '')) say(`${at}: give the loop variable a real name instead of one letter`);
     if (q.card && !l.cards.some(c => c.id === q.card)) say(`${at} points to the card "${q.card}", which doesn't exist`);
     if (l.adaptive && !(q.level >= 1 && q.level <= 2 && q.lesson)) say(`${at} needs a "level", 1 or 2, and a "lesson"`);
     if (/\b(the )?(first|second|third|last) (one|option|answer)\b/i.test(q.why ?? '') && q.options) say(`${at}: "why" points to an option by its place, but the app shuffles them`);

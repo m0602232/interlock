@@ -18,7 +18,7 @@ ctx.setDefaultTimeout(5000);
 const page = await ctx.newPage(), errors = [];
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => m.type() === 'error' && errors.push(m.text()));
-const snap = async n => { if (pics) await page.screenshot({ path: `${pics}/${n}.png` }); const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(wide <= 0, `${n} is ${wide}px too wide`); };
+const snap = async n => { if (pics) await page.screenshot({ path: `${pics}/${n}.png` }); const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(wide <= 0, `${n} is ${wide}px too wide`); assert.ok(!/&#\d/.test(await page.evaluate(() => document.body.innerText)), `${n} shows a broken character`); };
 const index = JSON.parse(await readFile('lessons/index.json', 'utf8'));
 const { parseLesson } = await import('../app/content.js');
 const read = async p => parseLesson(await readFile(p, 'utf8'));

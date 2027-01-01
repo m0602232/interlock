@@ -7,7 +7,8 @@ import * as rules from './rules.js';
 
 const main = document.querySelector('main');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const inline = s => marked.parseInline(esc(s).replace(/&#39;/g, "'").replace(/&#34;/g, '"'));
+// The last step: inside `code`, marked escapes our escapes once more, and > would show as &#62;
+const inline = s => marked.parseInline(esc(s).replace(/&#39;/g, "'").replace(/&#34;/g, '"')).replace(/&amp;#(\d+);/g, '&#$1;');
 const S = () => store.state;
 const file = {}; // id -> lesson
 const examples = {}; // id -> the example program that lessons share
@@ -84,7 +85,7 @@ function home() {
   const finals = ph.final.map(byPath).map((f, i) => ({ f, st: finalState(i), r: s.checks[f.id] }));
   const openFinal = finals.find(x => x.st === 'open' && !x.r);
   let go;
-  if (fresh) go = [`#check-${byPath(ph.start).id}`, 'Find your starting point', 'A few tasks that adapt to you, 3 to 10 minutes'];
+  if (fresh) go = [`#check-${byPath(ph.start).id}`, 'Find your starting point', 'A few tasks that adapt to you, 3 to 15 minutes'];
   else if (cards.length && (away > 6 || !next && !openFinal)) go = ['#review', away > 6 ? 'Warm up with a few cards' : 'Review your cards', `${cards.length} ${cards.length === 1 ? 'card' : 'cards'}, about ${Math.max(1, Math.ceil(cards.length / 3))} min`];
   else if (openFinal) go = [`#check-${openFinal.f.id}`, openFinal.f.title, 'Five new problems, about 8 minutes'];
   else if (next) go = [`#lesson-${next.id}`, s.lessons[next.id]?.screen ? 'Continue' : 'Start', `${next.title} About ${next.minutes} min`.replace(/([a-z]) About/, '$1. About')];
@@ -234,6 +235,7 @@ function question(l, q, answered) {
     <button type="button" class="unsure">I don't know. Show me</button>
     <div class="sure" hidden><p>How sure are you?</p><button type="button" data-s="1">I'm sure</button><button type="button" data-s="0">I'm guessing</button></div><div class="why" role="status"></div></section>`);
   if (q.code && !line) box.querySelector('h3').after(codeOf(q));
+  if (q.read) (box.querySelector('.lines') ?? box.querySelector('.options')).before(legend(q));
   let pick = 0;
   const opts = [...box.querySelectorAll('[data-k]')];
   for (const o of opts) o.onclick = () => { pick = +o.dataset.k; opts.forEach(x => x.setAttribute('aria-pressed', x === o)); box.querySelector('.sure').hidden = false; };
@@ -254,6 +256,8 @@ function question(l, q, answered) {
 
 const isRight = (q, pick) => [q.answer].flat().includes(pick);
 const situation = q => q.scene ? `<p class="situation">${inline(q.scene)}</p>` : '';
+// What the parts of the code mean, for people who don't know the language
+const legend = q => el(q.read ? `<div class="legend"><p>How to read it</p><ul>${q.read.map(x => `<li>${inline(x)}</li>`).join('')}</ul></div>` : '<div hidden></div>');
 const codeOf = q => prose('```' + (q.lang ?? 'text') + '\n' + q.code + '```');
 // Code where each line is a button
 const lines = q => `<div class="lines ${q.lang === 'words' ? 'words' : ''}" role="group">${q.code.replace(/\n$/, '').split('\n').map((t, i) => `<button type="button" data-k="${i + 1}" aria-pressed="false" class="${q.lang === 'diff' ? { '+': 'add', '-': 'del' }[t[0]] ?? '' : ''}"><code>${esc(t) || ' '}</code></button>`).join('')}</div>`;
@@ -322,9 +326,9 @@ function checkView(c) {
     const page = el(`<article class="lesson"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><div class="bar"><i style="width:${seen * 100}%"></i></div><h1>Task ${k}${c.adaptive ? '' : ` of ${total}`}</h1></div></header>
       <div class="wrap narrow body"><section class="ask">${situation(q)}<h3>${inline(q.ask)}</h3></section></div></article>`);
     const box = page.querySelector('.ask'), unsure = '<button type="button" data-k="0" class="unsure">Not sure</button>';
-    if (q.kind === 'line') box.append(el(lines(q)), el(`<div class="options">${unsure}</div>`));
+    if (q.kind === 'line') box.append(el(lines(q)), legend(q), el(`<div class="options">${unsure}</div>`));
     else {
-      if (q.code) box.append(codeOf(q));
+      if (q.code) box.append(codeOf(q), legend(q));
       box.append(el(`<div class="options">${shuffled(q.options.length).map(n => `<button type="button" data-k="${n + 1}" aria-pressed="false">${inline(q.options[n])}</button>`).join('')}${unsure}</div>`));
     }
     const sure = el('<div class="sure" hidden><p>How sure are you?</p><button type="button" data-s="1">I\'m sure</button><button type="button" data-s="0">I\'m guessing</button></div>');
@@ -366,11 +370,14 @@ function checkView(c) {
     const goal = s.prefs.goal || s.prefs.own;
     const go = again.length ? [`#lesson-${again[0]}`, file[again[0]].title] : !c.adaptive ? ['#missions', 'Missions'] : !goal ? ['#me', 'Choose your goal'] : next ? [`#lesson-${next.id}`, next.title] : ['#missions', 'Missions'];
     const shown = a => a.q.kind === 'line' ? `<code>${esc(a.q.code.split('\n')[[a.q.answer].flat().at(-1) - 1].trim())}</code>` : inline(a.q.options[a.q.answer - 1]);
-    show(el(`<article class="lesson end"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><h1>${head}</h1></div></header><div class="wrap narrow body"><p>${esc(text)}</p>
+    const page = el(`<article class="lesson end"><header class="field"><div class="wrap narrow"><p>${esc(c.title)}</p><h1>${head}</h1></div></header><div class="wrap narrow body"><p>${esc(text)}</p>
       ${fresh.length && fresh.length < lessons(ph).length ? `<p>${esc(names(fresh))} got no task. It is on your list because of what you said about your experience.</p>` : ''}
       ${again.length ? `<p>Worth reading again: ${esc(names(again))}.</p>` : ''}
       <div class="steps"><a class="back" href="#home">Home</a><a class="next" href="${go[0]}">${esc(go[1])}</a></div>${total ? '<h2>Your answers</h2>' : ''}
-      ${asked.map(a => `<section class="ask review">${situation(a.q)}<h3>${inline(a.q.ask)}</h3><p class="${ok(a) ? 'ok' : 'bad'}">${ok(a) ? (c.adaptive && !a.sure ? 'Right, but not sure' : 'Right') : a.pick ? 'Not this time' : 'Not sure'}</p>${ok(a) ? '' : `<p><b>${shown(a)}</b></p>`}<p>${inline(a.q.why)}</p></section>`).join('')}</div></article>`));
+      ${asked.map(a => `<section class="ask review">${situation(a.q)}<h3>${inline(a.q.ask)}</h3><p class="${ok(a) ? 'ok' : 'bad'}">${ok(a) ? (c.adaptive && !a.sure ? 'Right, but not sure' : 'Right') : a.pick ? 'Not this time' : 'Not sure'}</p>${ok(a) ? '' : `<p><b>${shown(a)}</b></p>`}<p>${inline(a.q.why)}</p></section>`).join('')}</div></article>`);
+    // The explanations talk about the code, so show it again
+    page.querySelectorAll('.review').forEach((x, n) => { if (asked[n].q.code) x.querySelector('h3').after(codeOf(asked[n].q)); });
+    show(page);
   }
 }
 

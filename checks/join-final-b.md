@@ -6,7 +6,12 @@ minutes: 8
 questions:
   - id: door
     lesson: reading
-    ask: The door sensor gives "open", "closed", or nothing if its cable breaks. What is wrong with this?
+    ask: "What is wrong with it?"
+    read:
+      - "`def may_start(door):` starts a piece of code named `may_start`. `door` is what the sensor sent."
+      - "`if door == \"open\":` means: if the sensor sent \"open\", do the next line."
+      - "`return False` ends it with the answer no, and `return True` with the answer yes."
+    scene: "A machine may start only when its door is closed. The door sensor sends \"open\" or \"closed\". If its cable breaks, it sends nothing. This code decides whether the machine may start."
     code: |
       def may_start(door):
           if door == "open":
@@ -21,8 +26,12 @@ questions:
   - id: retries
     lesson: verify
     kind: line
-    scene: "Your program reads a sensor over the network. When the sensor doesn't answer, this function prints a message, waits, and tries again. You asked an agent only for clearer messages."
+    scene: "Your program reads a sensor over the network. When the sensor doesn't answer, this part prints a message, waits, and tries again. The messages were hard to understand, so you asked an AI agent for clearer ones, and nothing else. This is its change. Lines with a minus were removed, and lines with a plus are new."
     ask: "Tap the line you would question."
+    read:
+      - "`print(...)` shows a message on the screen."
+      - "`wait(seconds=30)` waits for 30 seconds."
+      - "`try_again(address)` asks the sensor once more."
     lang: diff
     code: |2
        def connect(address):
@@ -35,11 +44,14 @@ questions:
     why: The message is what you asked for. The shorter wait is another matter, and could flood a device that is already in trouble.
   - id: passes-anyway
     lesson: verify
-    scene: "Your program crashed whenever a reading was missing. You saw it yourself. An agent wrote a fix and a test for it, and the test passes. You take the fix out and check that its lines are gone. The test still passes."
+    scene: "Your program crashed whenever a temperature was missing. You saw it happen. An AI agent repaired it and wrote a test for that case, and the test passes. To be sure, you take the repair out again, and check that its lines are gone. The test still passes."
     ask: "What have you learned?"
-    options: ["The test doesn't test the fix", "The fix wasn't needed in the first place", "The fix wasn't taken out properly"]
+    options:
+      - "The test doesn't test the repair"
+      - "The repair wasn't needed in the first place"
+      - "The repair wasn't taken out properly"
     answer: 1
-    why: "The crash was real, but this test can't see it. Write one that fails without the fix."
+    why: "The crash was real, but this test can't see it. Write one that fails without the repair."
   - id: breaking
     lesson: publish
     scene: "People open their measurement files with your tool. The next version can't open the old file format any more. Your tool is at version 3.1.4 and uses semantic versioning."
