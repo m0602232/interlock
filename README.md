@@ -45,7 +45,7 @@ Then open http://localhost:8000.
 
 ## How far the lessons are tested
 
-The Python examples and the first two missions' commands were run on Linux. In the LinuxCNC track, the HAL circuits were run in LinuxCNC 2.9.4, and the missions on a clean Debian 13. No Windows steps have been tested yet.
+The Python examples and the first two missions' commands were run on Linux. In the LinuxCNC track, the HAL circuits were run in LinuxCNC 2.9.4, and the missions on a clean Debian 13. The commands of the first PC mission also run on Windows, tested by GitHub after each change. The other Windows steps have not been tested.
 
 ## Publishing
 
