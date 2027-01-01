@@ -1,0 +1,49 @@
+name: Check and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Check the lessons
+        run: node checks/validate.mjs
+      - name: Check the learning rules
+        run: node --test tests/rules.test.mjs
+      - name: Use the app like a person would
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          node tests/browser.mjs
+
+  publish:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Gather the files and stamp the version
+        run: |
+          mkdir site
+          cp -r index.html style.css sw.js manifest.webmanifest app vendor fonts icons lessons missions checks site/
+          sed -i "s/const VERSION = 'local'/const VERSION = '${GITHUB_SHA::8}'/" site/sw.js
+          grep -q "${GITHUB_SHA::8}" site/sw.js
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: pages
+        uses: actions/deploy-pages@v5

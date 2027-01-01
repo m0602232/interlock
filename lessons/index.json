@@ -1,0 +1,14 @@
+{
+  "version": "2027-01-01",
+  "start": "checks/start.md",
+  "lessons": [
+    "lessons/running.md",
+    "lessons/terminal.md",
+    "lessons/config.md",
+    "lessons/hal.md",
+    "lessons/git.md",
+    "lessons/ask-ai.md"
+  ],
+  "missions": ["missions/simulator.md", "missions/interlock.md"],
+  "final": ["checks/final-a.md", "checks/final-b.md"]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "interlock",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node checks/validate.mjs && node --test tests/rules.test.mjs",
+    "browser": "node tests/browser.mjs"
+  }
+}
